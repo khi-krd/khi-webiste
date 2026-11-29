@@ -286,6 +286,22 @@ export async function ShortFilmDetailView({
 								>
 									{detail.title}
 								</h1>
+								{detail.description ? (
+									<RichText
+										content={detail.description}
+										className="mt-4 max-w-prose text-body leading-relaxed text-primary-foreground/85"
+									/>
+								) : null}
+								{producerLabel ? (
+									<p className="mt-3 text-label text-primary-foreground/60">
+										{t("shortfilms.series.producedBy", {
+											producer: producerLabel,
+										})}
+									</p>
+								) : null}
+							</ScrollRevealItem>
+
+							<ScrollRevealItem className="min-w-0">
 								<ul className="mt-4 flex flex-wrap items-center gap-2 text-label text-primary-foreground/80">
 									<li className="inline-flex items-center gap-1.5 border border-primary-foreground/20 bg-primary-foreground/4 px-3 py-1.5">
 										<QueueListIcon className="size-4" aria-hidden />
@@ -314,22 +330,6 @@ export async function ShortFilmDetailView({
 										</li>
 									) : null}
 								</ul>
-							</ScrollRevealItem>
-
-							<ScrollRevealItem className="min-w-0">
-								{detail.description ? (
-									<RichText
-										content={detail.description}
-										className="max-w-prose text-body leading-relaxed text-primary-foreground/85"
-									/>
-								) : null}
-								{producerLabel ? (
-									<p className="mt-3 text-label text-primary-foreground/60">
-										{t("shortfilms.series.producedBy", {
-											producer: producerLabel,
-										})}
-									</p>
-								) : null}
 								{fileRows.length > 0 ? (
 									<dl className="mt-4 divide-y divide-primary-foreground/12 border-t border-primary-foreground/15">
 										{fileRows.map((row) => (
