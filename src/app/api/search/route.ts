@@ -69,7 +69,10 @@ export async function GET(request: NextRequest) {
 		},
 		{
 			headers: {
-				"Cache-Control": "private, no-cache, no-store, must-revalidate",
+				// A repeated query within a minute is served straight from the
+				// browser; past that it can show a stale answer while the fresh
+				// one loads behind it.
+				"Cache-Control": "public, max-age=60, stale-while-revalidate=300",
 			},
 		},
 	);

@@ -1,4 +1,5 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
 import { unwrapApiPayload } from "@/lib/api/client";
 import { getApiBaseUrl } from "@/lib/api/config";
 import { audioDetailHref } from "@/lib/audio/resolve";
@@ -7,12 +8,16 @@ import { projectDetailHref } from "@/lib/content/project-href";
 import { videoDetailHref } from "@/lib/video/resolve";
 import {
 	GlobalSearchResponseSchema,
+	type GlobalSearchResponse,
 	type SearchItem,
 	type SearchItemType,
 	type SearchType,
 } from "@/types/search";
 
 const SEARCH_ENDPOINT = "/api/v1/search";
+
+/** Repeat queries are served from the data cache for this long. */
+const SEARCH_REVALIDATE_SECONDS = 60;
 
 export type SearchGlobalOptions = {
 	q?: string;
@@ -138,74 +143,91 @@ function resolveSearchSection(
 	};
 }
 
+/**
+ * The upstream fetch, cached at the data layer. The raw payload carries both
+ * languages, so the cache key is just (q, type, page, size) — a Sorani search
+ * and its Kurmanji twin share one entry. Repeated queries (the same word
+ * typed across sessions, pagination back-and-forth, the overview fanning out
+ * to the same type calls) skip the backend hop entirely for a minute.
+ */
+const fetchGlobalSearchData = unstable_cache(
+	async (
+		q: string,
+		type: SearchType,
+		page: number,
+		size: number,
+	): Promise<GlobalSearchResponse | null> => {
+		const apiBaseUrl = getApiBaseUrl();
+		if (!apiBaseUrl) {
+			return null;
+		}
+
+		const endpoint = new URL(SEARCH_ENDPOINT, apiBaseUrl);
+		endpoint.searchParams.set("q", q.trim());
+		endpoint.searchParams.set("type", type);
+		endpoint.searchParams.set("page", String(page));
+		endpoint.searchParams.set("size", String(size));
+
+		// Upstream trouble is reported as a WARNING, not an error — expected
+		// refusals (e.g. during a backend restart) are not contract bugs, and
+		// console.error would surface each one in the Next dev overlay.
+		// Contract violations below stay errors — those are ours.
+		let response: Response;
+		try {
+			response = await fetch(endpoint, { cache: "no-store" });
+		} catch (error) {
+			if (process.env.NODE_ENV === "development") {
+				console.warn("[searchGlobal] fetch failed", `type=${type}`, error);
+			}
+			return null;
+		}
+
+		if (!response.ok) {
+			if (process.env.NODE_ENV === "development") {
+				const body = await response.text();
+				const traceId = /"traceId"\s*:\s*"([^"]+)"/.exec(body)?.[1];
+				console.warn(
+					`[searchGlobal] upstream ${response.status} for type=${type}${traceId ? ` (traceId ${traceId})` : ""}`,
+				);
+			}
+			return null;
+		}
+
+		const payload: unknown = await response.json();
+		const data = unwrapApiPayload(payload);
+		if (data == null) {
+			if (process.env.NODE_ENV === "development") {
+				console.error("[searchGlobal] envelope unwrap failed", payload);
+			}
+			return null;
+		}
+
+		const parsed = GlobalSearchResponseSchema.safeParse(data);
+		if (!parsed.success) {
+			if (process.env.NODE_ENV === "development") {
+				console.error(
+					"[searchGlobal] schema validation failed",
+					parsed.error.flatten(),
+				);
+			}
+			return null;
+		}
+
+		return parsed.data;
+	},
+	["khi-global-search"],
+	{ revalidate: SEARCH_REVALIDATE_SECONDS },
+);
+
 export async function searchGlobal(
 	locale: string,
 	{ q = "", type = "ALL", page = 0, size = 10 }: SearchGlobalOptions = {},
 ): Promise<ResolvedGlobalSearchResponse | null> {
-	const apiBaseUrl = getApiBaseUrl();
-	if (!apiBaseUrl) {
-		return null;
-	}
-
 	const normalizedType = normalizeSearchType(type);
-	const endpoint = new URL(SEARCH_ENDPOINT, apiBaseUrl);
-	endpoint.searchParams.set("q", q.trim());
-	endpoint.searchParams.set("locale", locale);
-	endpoint.searchParams.set("type", normalizedType);
-	endpoint.searchParams.set("page", String(page));
-	endpoint.searchParams.set("size", String(size));
-
-	// Upstream trouble is reported as a WARNING, not an error: the CMS's
-	// search endpoint is known to answer 500 for type=ALL, NEWS and IMAGE
-	// (see site-search.ts), the caller already falls back, and console.error
-	// would surface every expected refusal as a "Console Error" in the Next
-	// dev overlay. Contract violations below stay errors — those are ours.
-	let response: Response;
-	try {
-		response = await fetch(endpoint, { cache: "no-store" });
-	} catch (error) {
-		if (process.env.NODE_ENV === "development") {
-			console.warn(
-				"[searchGlobal] fetch failed",
-				`type=${normalizedType}`,
-				error,
-			);
-		}
+	const searchData = await fetchGlobalSearchData(q, normalizedType, page, size);
+	if (!searchData) {
 		return null;
 	}
-
-	if (!response.ok) {
-		if (process.env.NODE_ENV === "development") {
-			const body = await response.text();
-			const traceId = /"traceId"\s*:\s*"([^"]+)"/.exec(body)?.[1];
-			console.warn(
-				`[searchGlobal] upstream ${response.status} for type=${normalizedType}${traceId ? ` (traceId ${traceId})` : ""}`,
-			);
-		}
-		return null;
-	}
-
-	const payload: unknown = await response.json();
-	const data = unwrapApiPayload(payload);
-	if (data == null) {
-		if (process.env.NODE_ENV === "development") {
-			console.error("[searchGlobal] envelope unwrap failed", payload);
-		}
-		return null;
-	}
-
-	const parsed = GlobalSearchResponseSchema.safeParse(data);
-	if (!parsed.success) {
-		if (process.env.NODE_ENV === "development") {
-			console.error(
-				"[searchGlobal] schema validation failed",
-				parsed.error.flatten(),
-			);
-		}
-		return null;
-	}
-
-	const searchData = parsed.data;
 
 	return {
 		query: searchData.query,
