@@ -259,15 +259,11 @@ export async function ShortFilmDetailView({
 					{/* Centred over the bar from sm up, where the button leaves room
 					    on both sides; on phones it simply takes the space the button
 					    does not and truncates. */}
-					{isSeries ? (
-						<span className="min-w-0 truncate text-end font-heading text-small font-semibold sm:pointer-events-none sm:absolute sm:inset-x-0 sm:px-44 sm:text-center sm:text-body">
-							{detail.title}
-						</span>
-					) : (
+					{!isSeries ? (
 						<h1 className="min-w-0 truncate text-end font-heading text-small font-semibold sm:pointer-events-none sm:absolute sm:inset-x-0 sm:px-44 sm:text-center sm:text-body">
 							{detail.title}
 						</h1>
-					)}
+					) : null}
 				</div>
 			</header>
 
@@ -283,16 +279,9 @@ export async function ShortFilmDetailView({
 					>
 						<ScrollReveal className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,26rem)] lg:gap-10">
 							<ScrollRevealItem className="min-w-0">
-								{detail.topicNames.length > 0 ? (
-									<p className="text-label text-brand-on-dark">
-										{detail.topicNames.join("، ")}
-									</p>
-								) : genreLabel !== "—" ? (
-									<p className="text-label text-brand-on-dark">{genreLabel}</p>
-								) : null}
 								<h1
 									id="khi-series-title"
-									className="mt-2 scroll-mt-24 font-heading text-h1 font-bold leading-[1.1] text-balance text-primary-foreground"
+									className="scroll-mt-24 font-heading text-h1 font-bold leading-[1.1] text-balance text-primary-foreground"
 								>
 									{detail.title}
 								</h1>
@@ -327,13 +316,10 @@ export async function ShortFilmDetailView({
 							</ScrollRevealItem>
 
 							<ScrollRevealItem className="min-w-0">
-								<h2 className="text-label font-semibold uppercase tracking-wider text-brand-on-dark">
-									{t("shortfilms.series.aboutFilm")}
-								</h2>
 								{detail.description ? (
 									<RichText
 										content={detail.description}
-										className="mt-2 max-w-prose text-body leading-relaxed text-primary-foreground/85"
+										className="max-w-prose text-body leading-relaxed text-primary-foreground/85"
 									/>
 								) : null}
 								{producerLabel ? (
@@ -377,7 +363,6 @@ export async function ShortFilmDetailView({
 									noSourceLabel={t("detail.noSource")}
 									labels={{
 										episodes: t("shortfilms.series.episodes"),
-										partOfTemplate: t.raw("shortfilms.series.partOf"),
 										nowPlaying: t("shortfilms.detail.nowScreening"),
 										previousPart: t("shortfilms.series.previousPart"),
 										nextPart: t("shortfilms.series.nextPart"),

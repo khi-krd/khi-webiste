@@ -62,7 +62,6 @@ function Equalizer({
 
 export type FilmSeriesLabels = {
 	episodes: string;
-	partOfTemplate: string;
 	nowPlaying: string;
 	previousPart: string;
 	nextPart: string;
@@ -248,31 +247,7 @@ export function FilmSeries({
 					aria-label={labels.episodes}
 					className="mt-5 border-t border-primary-foreground/15 pt-4 sm:mt-6"
 				>
-					<div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-label text-primary-foreground/65">
-						<span className="inline-flex items-center gap-1.5 bg-brand/15 px-2.5 py-1 font-semibold text-brand-on-dark">
-							<Equalizer playing={isPlaying} />
-							{labels.nowPlaying}
-						</span>
-						<span>
-							{labels.partOfTemplate
-								.replace("{n}", String(activeIndex + 1))
-								.replace("{total}", String(clips.length))}
-						</span>
-						<span aria-hidden="true" className="text-primary-foreground/40">
-							·
-						</span>
-						<span dir="ltr" className="tabular-nums">
-							{formatClock(activeClip?.durationSeconds ?? null)}
-						</span>
-					</div>
-
-					<a
-						href="#khi-series-title"
-						className="mt-3 inline-block text-label font-medium text-brand-on-dark decoration-brand-on-dark/40 underline-offset-4 fine-hover:underline"
-					>
-						{seriesTitle}
-					</a>
-					<h2 className="mt-1 font-heading text-h2 font-bold leading-snug text-balance text-primary-foreground">
+					<h2 className="font-heading text-h2 font-bold leading-snug text-balance text-primary-foreground">
 						{activeClip?.title ?? seriesTitle}
 					</h2>
 
