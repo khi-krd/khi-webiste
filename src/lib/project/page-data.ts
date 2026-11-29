@@ -8,11 +8,16 @@ import {
 	paginateProjects,
 } from "@/lib/api/projects";
 
+export type ProjectsFilterOption = {
+	label: string;
+	count: number;
+};
+
 export type ProjectsPageData = {
 	allItems: ProjectListItem[];
 	items: ProjectListItem[];
-	years: string[];
-	types: string[];
+	yearOptions: ProjectsFilterOption[];
+	typeOptions: ProjectsFilterOption[];
 	totalElements: number;
 	totalPages: number;
 	currentPage: number;
@@ -35,19 +40,26 @@ export async function loadProjectsPageData(
 	const allItems = await getProjectListItems(locale);
 	const years = getProjectYears(allItems);
 	const types = getProjectTypeOptions(allItems);
+	const yearOptions = years.map((label) => ({
+		label,
+		count: filterProjects(allItems, { year: label }).length,
+	}));
+	const typeOptions = types.map((label) => ({
+		label,
+		count: filterProjects(allItems, { type: label }).length,
+	}));
 
 	const activeYear = year && years.includes(year) ? year : null;
 	const activeType = type && types.includes(type) ? type : null;
 	const activeQuery = query?.trim() || null;
 
-	const filtered =
-		activeQuery
-			? await getProjectListItems(locale, {
-					year: activeYear,
-					type: activeType,
-					query: activeQuery,
-				})
-			: filterProjects(allItems, { year: activeYear, type: activeType });
+	const filtered = activeQuery
+		? await getProjectListItems(locale, {
+				year: activeYear,
+				type: activeType,
+				query: activeQuery,
+			})
+		: filterProjects(allItems, { year: activeYear, type: activeType });
 
 	const { items, totalElements, totalPages, currentPage } = paginateProjects(
 		filtered,
@@ -58,8 +70,8 @@ export async function loadProjectsPageData(
 	return {
 		allItems,
 		items,
-		years,
-		types,
+		yearOptions,
+		typeOptions,
 		totalElements,
 		totalPages,
 		currentPage,

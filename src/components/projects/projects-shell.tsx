@@ -8,12 +8,14 @@ import { ProjectsFilterBar } from "@/components/projects/projects-filter-bar";
 import { ProjectsPagination } from "@/components/projects/projects-pagination";
 import { ResultCount } from "@/components/ui/result-count";
 import type { ProjectListItem } from "@/lib/mock/projects";
+import type { ProjectsFilterOption } from "@/lib/project/page-data";
 
 type ProjectsShellProps = {
 	items: ProjectListItem[];
 	currentPage: number;
 	totalPages: number;
-	types: string[];
+	typeOptions: ProjectsFilterOption[];
+	yearOptions: ProjectsFilterOption[];
 	activeYear: string | null;
 	activeType: string | null;
 	activeQuery: string | null;
@@ -28,7 +30,8 @@ export function ProjectsShell({
 	items,
 	currentPage,
 	totalPages,
-	types,
+	typeOptions,
+	yearOptions,
 	activeYear,
 	activeType,
 	activeQuery,
@@ -45,10 +48,12 @@ export function ProjectsShell({
 		<section id="projects-content" className="scroll-mt-26 sm:scroll-mt-30">
 			<div className="mx-auto max-w-[88rem] px-6 pt-6 pb-12 sm:px-8 sm:pt-8 sm:pb-16 lg:pt-10 lg:pb-20">
 				<ProjectsFilterBar
-					types={types}
+					typeOptions={typeOptions}
+					yearOptions={yearOptions}
 					activeYear={activeYear}
 					activeType={activeType}
 					activeQuery={activeQuery}
+					resultCount={resultCount ?? items.length}
 					className="mb-8 sm:mb-10"
 				/>
 				<ResultCount count={resultCount} />

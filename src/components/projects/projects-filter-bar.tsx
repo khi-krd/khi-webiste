@@ -1,181 +1,119 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useRef, useState, useTransition } from "react";
-import { Badge } from "@/components/ui/badge";
-import {
-	FilterBar,
-	FilterDivider,
-	FilterPill,
-	FilterPillRail,
-	FilterSearchBox,
-} from "@/components/ui/filter-bar";
+import { useLocale, useTranslations } from "next-intl";
+import { useCallback, useTransition } from "react";
+import { unifiedLabels } from "@/components/filters/filter-labels";
+import type { FilterOption } from "@/components/filters/filters-shared";
+import { UnifiedSearchBar } from "@/components/filters/UnifiedSearchBar";
+import { useFilterSearch } from "@/components/filters/use-filter-search";
 import { useRouter } from "@/i18n/navigation";
+import type { ProjectsFilterOption } from "@/lib/project/page-data";
 import { projectsHref } from "@/lib/projects-url";
 import { useScrollToSection } from "@/lib/use-scroll-to-section";
 
 type ProjectsFilterBarProps = {
-	types: string[];
+	typeOptions: ProjectsFilterOption[];
+	yearOptions: ProjectsFilterOption[];
 	activeYear?: string | null;
 	activeType?: string | null;
 	activeQuery?: string | null;
+	resultCount: number;
 	className?: string;
 };
 
 /**
- * All controls on ONE continuous line: type pills and the search box flow in a
- * single `flex-wrap` row — no expand panel, no stacked sections. Active-filter
- * chips trail at the row's tail.
+ * Style D — the writings-page bar: search + جۆر and ساڵ segments (both
+ * single-select radio lists — the projects endpoint takes one of each).
+ * State lives in the URL.
  */
 export function ProjectsFilterBar({
-	types,
+	typeOptions,
+	yearOptions,
 	activeYear,
 	activeType,
 	activeQuery,
+	resultCount,
 	className,
 }: ProjectsFilterBarProps) {
 	const t = useTranslations("ProjectsPage");
+	const locale = useLocale();
 	const router = useRouter();
 	const searchParams = useSearchParams();
-	const [isPending, startTransition] = useTransition();
-	const [query, setQuery] = useState(activeQuery ?? "");
-	const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+	const [, startTransition] = useTransition();
+	const { query, setQuery, schedule, cancel } = useFilterSearch(activeQuery);
 	const scrollToSection = useScrollToSection();
 
-	const hasActiveType = Boolean(activeType);
-	const hasActiveQuery = Boolean(activeQuery?.trim());
-	const hasActiveYear = Boolean(activeYear);
-	const hasActiveFilters = hasActiveType || hasActiveQuery || hasActiveYear;
-
-	useEffect(() => {
-		setQuery(activeQuery ?? "");
-	}, [activeQuery]);
-
-	const pushFilters = useCallback(
-		(type: string | null, q: string) => {
+	const navigate = useCallback(
+		(
+			opts: { type?: string | null; year?: string | null; q?: string },
+			replace = false,
+		) => {
+			const href = projectsHref({
+				year: "year" in opts ? opts.year : activeYear,
+				type: "type" in opts ? opts.type : activeType,
+				q: opts.q ?? query,
+				page: 1,
+			});
 			startTransition(() => {
-				router.replace(
-					projectsHref({
-						year: activeYear,
-						type,
-						q,
-						page: 1,
-					}),
-					{ scroll: false },
-				);
-
-				const grid = document.getElementById("projects-content");
-				if (grid && searchParams.toString()) {
-					scrollToSection("projects-content");
-				}
+				if (replace) router.replace(href, { scroll: false });
+				else router.push(href, { scroll: false });
+				router.refresh();
+				if (searchParams.toString()) scrollToSection("projects-content");
 			});
 		},
-		[router, searchParams, scrollToSection, activeYear],
+		[router, searchParams, scrollToSection, activeYear, activeType, query],
 	);
 
-	const handleType = (type: string | null) => {
-		pushFilters(type, query);
-	};
+	const types: FilterOption[] = typeOptions.map((option) => ({
+		id: option.label,
+		label: option.label,
+		count: option.count,
+	}));
 
-	const handleSearchSubmit = () => {
-		if (debounceRef.current) clearTimeout(debounceRef.current);
-		pushFilters(activeType ?? null, query);
-	};
-
-	const handleQueryChange = (value: string) => {
-		setQuery(value);
-		if (debounceRef.current) clearTimeout(debounceRef.current);
-		debounceRef.current = setTimeout(() => {
-			pushFilters(activeType ?? null, value);
-		}, 350);
-	};
-
-	const handleClearSearch = () => {
-		if (debounceRef.current) clearTimeout(debounceRef.current);
-		setQuery("");
-		pushFilters(activeType ?? null, "");
-	};
-
-	const handleClearAll = () => {
-		if (debounceRef.current) clearTimeout(debounceRef.current);
-		setQuery("");
-		router.replace(projectsHref({}), { scroll: false });
-	};
-
-	useEffect(
-		() => () => {
-			if (debounceRef.current) clearTimeout(debounceRef.current);
-		},
-		[],
-	);
+	const years: FilterOption[] = yearOptions.map((option) => ({
+		id: option.label,
+		label: option.label,
+		count: option.count,
+	}));
 
 	return (
-		<FilterBar
-			label={t("filter.label")}
-			pending={isPending}
+		<UnifiedSearchBar
 			className={className}
-		>
-			{/* primary browse axis — the project types */}
-			{types.length > 0 ? (
-				<FilterPillRail activeKey={activeType ?? null}>
-					<FilterPill active={!activeType} onClick={() => handleType(null)}>
-						{t("filter.all")}
-					</FilterPill>
-					{types.map((type) => (
-						<FilterPill
-							key={type}
-							active={activeType === type}
-							onClick={() => handleType(type)}
-						>
-							{type}
-						</FilterPill>
-					))}
-				</FilterPillRail>
-			) : null}
-
-			{/* same line — the row's remaining space goes to search */}
-			<FilterSearchBox
-				className="sm:max-w-sm"
-				value={query}
-				onValueChange={handleQueryChange}
-				onSubmit={handleSearchSubmit}
-				onClear={handleClearSearch}
-				busy={isPending}
-				searchLabel={t("search.label")}
-				clearLabel={t("search.clear")}
-				submitLabel={t("search.submit")}
-			/>
-
-			{hasActiveFilters ? (
-				<>
-					<FilterDivider />
-					<span className="text-label text-muted">{t("filter.active")}</span>
-					{activeYear ? (
-						<Badge variant="outline" size="sm">
-							{activeYear}
-						</Badge>
-					) : null}
-					{activeType ? (
-						<Badge variant="outline" size="sm">
-							{activeType}
-						</Badge>
-					) : null}
-					{hasActiveQuery && activeQuery ? (
-						<Badge variant="outline" size="sm">
-							&ldquo;{activeQuery}&rdquo;
-						</Badge>
-					) : null}
-					<button
-						type="button"
-						onClick={handleClearAll}
-						disabled={isPending}
-						className="font-heading text-small font-medium text-muted underline decoration-border underline-offset-4 transition-colors fine-hover:text-foreground"
-					>
-						{t("filter.clear")}
-					</button>
-				</>
-			) : null}
-		</FilterBar>
+			labels={{
+				...unifiedLabels(locale),
+				searchLabel: t("search.label"),
+				searchPlaceholder: t("search.label"),
+				search: t("search.submit"),
+			}}
+			query={query}
+			onQueryChange={(v) => {
+				setQuery(v);
+				schedule((value) => navigate({ q: value }, true), v);
+			}}
+			onSearchSubmit={(v) => {
+				cancel();
+				navigate({ q: v });
+			}}
+			extra={[
+				{
+					label: t("detail.type"),
+					allLabel: t("filter.all"),
+					noMatch: t("filters.noTypes"),
+					options: types,
+					selected: activeType ?? null,
+					onChange: (id) => navigate({ type: id }),
+				},
+				{
+					label: t("filters.years"),
+					allLabel: t("filters.allYears"),
+					noMatch: t("filters.noYears"),
+					options: years,
+					selected: activeYear ?? null,
+					onChange: (id) => navigate({ year: id }),
+				},
+			]}
+			resultCount={resultCount}
+		/>
 	);
 }

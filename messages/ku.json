@@ -241,7 +241,9 @@
 		"filters": {
 			"years": "Sal",
 			"tags": "Etîket",
-			"allYears": "Hemû"
+			"allYears": "Hemû",
+			"noTypes": "Tu cure nehat dîtin",
+			"noYears": "Tu sal nehat dîtin"
 		},
 		"grid": {
 			"eyebrow": "Katalog",

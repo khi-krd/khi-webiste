@@ -241,7 +241,9 @@
 		"filters": {
 			"years": "ساڵ",
 			"tags": "تاگ",
-			"allYears": "هەموو"
+			"allYears": "هەموو",
+			"noTypes": "هیچ جۆرێک نەدۆزرایەوە",
+			"noYears": "هیچ ساڵێک نەدۆزرایەوە"
 		},
 		"grid": {
 			"eyebrow": "کاتەڵۆگ",
