@@ -1,27 +1,15 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useTranslations } from "next-intl";
-import {
-	useCallback,
-	useEffect,
-	useMemo,
-	useRef,
-	useState,
-	useTransition,
-} from "react";
-import { Badge } from "@/components/ui/badge";
-import {
-	FilterBar,
-	FilterDivider,
-	FilterGroupLabel,
-	FilterPill,
-	FilterPillRail,
-	FilterSearchBox,
-} from "@/components/ui/filter-bar";
+import { useLocale, useTranslations } from "next-intl";
+import { useCallback, useMemo, useTransition } from "react";
+import { unifiedLabels } from "@/components/filters/filter-labels";
+import type { FilterOption } from "@/components/filters/filters-shared";
+import type { UnifiedExtraList } from "@/components/filters/UnifiedSearchBar";
+import { UnifiedSearchBar } from "@/components/filters/UnifiedSearchBar";
+import { useFilterSearch } from "@/components/filters/use-filter-search";
 import { useRouter } from "@/i18n/navigation";
 import type { NewsCategoryOption } from "@/lib/mock/news";
-import { isKnownCategory } from "@/lib/mock/news";
 import { buildNewsHref, type NewsUrlParams } from "@/lib/news-url";
 import { useScrollToSection } from "@/lib/use-scroll-to-section";
 
@@ -33,54 +21,33 @@ type NewsFilterBarProps = {
 	activeSubCategory?: string | null;
 	activeTag?: string | null;
 	activeQuery?: string | null;
+	resultCount: number;
 	className?: string;
 };
 
 /**
- * All controls on ONE continuous line: category pills, subcategory and tag
- * groups and the search box flow in a single `flex-wrap` row — no expand
- * panel, no stacked sections. Active-filter chips trail at the row's tail.
+ * Style D — the writings-page bar: search plus بەش / بابەت / تاگ segments
+ * (single-select radio lists). Every dimension is carried forward so changing
+ * one filter never silently drops the others from the URL.
  */
 export function NewsFilterBar({
 	categories,
 	subCategories,
-	tags: _tags,
+	tags,
 	activeCategory,
 	activeSubCategory,
 	activeTag,
 	activeQuery,
+	resultCount,
 	className,
 }: NewsFilterBarProps) {
 	const t = useTranslations("News");
+	const locale = useLocale();
 	const router = useRouter();
 	const searchParams = useSearchParams();
-	const [isPending, startTransition] = useTransition();
-	const [query, setQuery] = useState(activeQuery ?? "");
-	const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+	const [, startTransition] = useTransition();
+	const { query, setQuery, schedule, cancel } = useFilterSearch(activeQuery);
 	const scrollToSection = useScrollToSection();
-
-	const subCategoryOptions = subCategories ?? [];
-
-	const hasActiveCategory =
-		Boolean(activeCategory) &&
-		isKnownCategory(activeCategory ?? "", categories);
-	const activeCategoryLabel = hasActiveCategory
-		? categories.find((entry) => entry.key === activeCategory)?.label
-		: null;
-	const hasActiveSubCategory =
-		Boolean(activeSubCategory) &&
-		isKnownCategory(activeSubCategory ?? "", subCategoryOptions);
-	const activeSubCategoryLabel = hasActiveSubCategory
-		? subCategoryOptions.find((entry) => entry.key === activeSubCategory)?.label
-		: null;
-	const hasActiveTag = Boolean(activeTag?.trim());
-	const hasActiveQuery = Boolean(activeQuery?.trim());
-	const hasActiveFilters =
-		hasActiveCategory || hasActiveSubCategory || hasActiveTag || hasActiveQuery;
-
-	useEffect(() => {
-		setQuery(activeQuery ?? "");
-	}, [activeQuery]);
 
 	const activeFilters = useMemo<NewsUrlParams>(
 		() => ({
@@ -92,142 +59,88 @@ export function NewsFilterBar({
 		[activeCategory, activeSubCategory, activeTag, activeQuery],
 	);
 
-	// Every dimension is carried forward, so changing one filter never silently
-	// drops the others from the URL.
-	const pushFilters = useCallback(
-		(next: NewsUrlParams) => {
+	const navigate = useCallback(
+		(next: NewsUrlParams, replace = false) => {
+			const href = buildNewsHref({ ...activeFilters, ...next, page: 1 });
 			startTransition(() => {
-				router.replace(
-					buildNewsHref({
-						...activeFilters,
-						...next,
-						page: 1,
-					}),
-					{ scroll: false },
-				);
-
-				const grid = document.getElementById("news-grid");
-				if (grid && searchParams.toString()) {
-					scrollToSection("news-grid");
-				}
+				if (replace) router.replace(href, { scroll: false });
+				else router.push(href, { scroll: false });
+				router.refresh();
+				if (searchParams.toString()) scrollToSection("news-grid");
 			});
 		},
 		[activeFilters, router, searchParams, scrollToSection],
 	);
 
-	const handleSubCategory = (subcategory: string | null) => {
-		pushFilters({ subcategory, q: query });
-	};
-
-	const handleSearchSubmit = () => {
-		if (debounceRef.current) clearTimeout(debounceRef.current);
-		pushFilters({ q: query });
-	};
-
-	const handleQueryChange = (value: string) => {
-		setQuery(value);
-		if (debounceRef.current) clearTimeout(debounceRef.current);
-		debounceRef.current = setTimeout(() => {
-			pushFilters({ q: value });
-		}, 350);
-	};
-
-	const handleClearSearch = () => {
-		if (debounceRef.current) clearTimeout(debounceRef.current);
-		setQuery("");
-		pushFilters({ q: "" });
-	};
-
-	const handleClearAll = () => {
-		if (debounceRef.current) clearTimeout(debounceRef.current);
-		setQuery("");
-		router.replace(buildNewsHref({}), { scroll: false });
-	};
-
-	useEffect(
-		() => () => {
-			if (debounceRef.current) clearTimeout(debounceRef.current);
-		},
-		[],
+	const categoryOptions: FilterOption[] = categories.map((option) => ({
+		id: option.key,
+		label: option.label,
+	}));
+	const subCategoryOptions: FilterOption[] = (subCategories ?? []).map(
+		(option) => ({ id: option.key, label: option.label }),
 	);
+	// A deep-linked tag may sit outside the collected list — pin it so it can
+	// still be seen and cleared.
+	const tagOptions: FilterOption[] = useMemo(() => {
+		const options = (tags ?? []).map((tag) => ({ id: tag, label: tag }));
+		if (activeTag && !(tags ?? []).includes(activeTag)) {
+			options.unshift({ id: activeTag, label: activeTag });
+		}
+		return options;
+	}, [tags, activeTag]);
+
+	const extras: UnifiedExtraList[] = [];
+	if (categoryOptions.length) {
+		extras.push({
+			label: t("filter.category"),
+			allLabel: t("filter.all"),
+			noMatch: t("filter.noCategories"),
+			options: categoryOptions,
+			selected: activeCategory ?? null,
+			onChange: (id) => navigate({ category: id }),
+		});
+	}
+	if (subCategoryOptions.length) {
+		extras.push({
+			label: t("filter.subcategories"),
+			allLabel: t("filter.all"),
+			noMatch: t("filter.noSubcategories"),
+			options: subCategoryOptions,
+			selected: activeSubCategory ?? null,
+			onChange: (id) => navigate({ subcategory: id }),
+		});
+	}
+	if (tagOptions.length) {
+		extras.push({
+			label: t("filter.tags"),
+			allLabel: t("filter.all"),
+			noMatch: t("filter.noTags"),
+			options: tagOptions,
+			selected: activeTag ?? null,
+			onChange: (id) => navigate({ tag: id }),
+		});
+	}
 
 	return (
-		<FilterBar
-			label={t("filter.label")}
-			pending={isPending}
+		<UnifiedSearchBar
 			className={className}
-		>
-			{/* browse axis — subcategories only; categories stay reachable via
-			    ?category= deep links surfaced through the active chips below. */}
-			{subCategoryOptions.length > 0 ? (
-				<FilterPillRail activeKey={activeSubCategory ?? null}>
-					<FilterGroupLabel className="shrink-0">
-						{t("filter.subcategories")}
-					</FilterGroupLabel>
-					{subCategoryOptions.map((subCategory) => {
-						const active = activeSubCategory === subCategory.key;
-						return (
-							<FilterPill
-								key={subCategory.key}
-								active={active}
-								onClick={() =>
-									handleSubCategory(active ? null : subCategory.key)
-								}
-							>
-								{subCategory.label}
-							</FilterPill>
-						);
-					})}
-				</FilterPillRail>
-			) : null}
-
-			{/* same line — the row's remaining space goes to search */}
-			<FilterSearchBox
-				className="sm:max-w-sm"
-				value={query}
-				onValueChange={handleQueryChange}
-				onSubmit={handleSearchSubmit}
-				onClear={handleClearSearch}
-				busy={isPending}
-				searchLabel={t("search.label")}
-				clearLabel={t("search.clear")}
-				submitLabel={t("search.submit")}
-			/>
-
-			{hasActiveFilters ? (
-				<>
-					<FilterDivider />
-					<span className="text-label text-muted">{t("filter.active")}</span>
-					{activeCategoryLabel ? (
-						<Badge variant="outline" size="sm">
-							{activeCategoryLabel}
-						</Badge>
-					) : null}
-					{activeSubCategoryLabel ? (
-						<Badge variant="outline" size="sm">
-							{activeSubCategoryLabel}
-						</Badge>
-					) : null}
-					{hasActiveTag && activeTag ? (
-						<Badge variant="outline" size="sm">
-							#{activeTag}
-						</Badge>
-					) : null}
-					{hasActiveQuery && activeQuery ? (
-						<Badge variant="outline" size="sm">
-							&ldquo;{activeQuery}&rdquo;
-						</Badge>
-					) : null}
-					<button
-						type="button"
-						onClick={handleClearAll}
-						disabled={isPending}
-						className="font-heading text-small font-medium text-muted underline decoration-border underline-offset-4 transition-colors fine-hover:text-foreground"
-					>
-						{t("filter.clear")}
-					</button>
-				</>
-			) : null}
-		</FilterBar>
+			labels={{
+				...unifiedLabels(locale),
+				searchLabel: t("search.label"),
+				searchPlaceholder: t("search.label"),
+				search: t("search.submit"),
+			}}
+			query={query}
+			onQueryChange={(v) => {
+				setQuery(v);
+				schedule((value) => navigate({ q: value }, true), v);
+			}}
+			onSearchSubmit={(v) => {
+				cancel();
+				navigate({ q: v });
+			}}
+			extra={extras.length ? extras : undefined}
+			resultCount={resultCount}
+		/>
 	);
 }

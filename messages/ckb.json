@@ -167,7 +167,11 @@
 			"active": "پیشاندان",
 			"keywords": "وشە سەرەکییەکان",
 			"subcategories": "بابەت",
-			"tags": "تاگەکان"
+			"tags": "تاگەکان",
+			"category": "بەش",
+			"noCategories": "هیچ بەشێک نەدۆزرایەوە",
+			"noSubcategories": "هیچ بابەتێک نەدۆزرایەوە",
+			"noTags": "هیچ تاگێک نەدۆزرایەوە"
 		},
 		"sections": {
 			"spotlight": "تیشک خستنە سەر",

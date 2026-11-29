@@ -167,7 +167,11 @@
 			"active": "Tê xuyang kirin",
 			"keywords": "Peyvên sereke",
 			"subcategories": "Mijar",
-			"tags": "Etîket"
+			"tags": "Etîket",
+			"category": "Beş",
+			"noCategories": "Tu beş nehat dîtin",
+			"noSubcategories": "Tu mijar nehat dîtin",
+			"noTags": "Tu etîket nehat dîtin"
 		},
 		"sections": {
 			"spotlight": "Nûçeyên taybet",

@@ -127,6 +127,7 @@ export function NewsShell({
 						activeSubCategory={activeSubCategory}
 						activeTag={activeTag}
 						activeQuery={activeQuery}
+						resultCount={resultCount ?? items.length}
 						className="mb-4 sm:mb-5"
 					/>
 					<ResultCount count={resultCount} />
