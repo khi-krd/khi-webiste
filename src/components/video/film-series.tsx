@@ -253,14 +253,14 @@ export function FilmSeries({
 
 					{activeClip?.descriptionHtml ? (
 						<div
-							className="mt-3 max-w-prose text-body leading-loose text-primary-foreground/80 [&_:is(h1,h2,h3,h4,h5,h6)]:font-semibold [&_:is(h1,h2,h3,h4,h5,h6)]:text-primary-foreground [&_a]:text-primary-foreground [&_a]:decoration-primary-foreground/40 [&_blockquote]:border-primary-foreground/25 [&_blockquote]:text-primary-foreground/70 [&_code]:bg-primary-foreground/10 [&_strong]:text-primary-foreground"
+							className="mt-3 text-body leading-loose text-primary-foreground/80 [&_:is(h1,h2,h3,h4,h5,h6)]:font-semibold [&_:is(h1,h2,h3,h4,h5,h6)]:text-primary-foreground [&_a]:text-primary-foreground [&_a]:decoration-primary-foreground/40 [&_blockquote]:border-primary-foreground/25 [&_blockquote]:text-primary-foreground/70 [&_code]:bg-primary-foreground/10 [&_strong]:text-primary-foreground"
 							// biome-ignore lint/security/noDangerouslySetInnerHtml: sanitized during resolve (sanitize-html allowlist), never raw CMS markup.
 							dangerouslySetInnerHTML={{
 								__html: activeClip.descriptionHtml,
 							}}
 						/>
 					) : activeClip?.description ? (
-						<p className="mt-3 max-w-prose text-body leading-loose text-primary-foreground/80">
+						<p className="mt-3 text-body leading-loose text-primary-foreground/80">
 							{activeClip.description}
 						</p>
 					) : null}

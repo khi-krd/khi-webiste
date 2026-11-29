@@ -231,7 +231,7 @@ export async function ShortFilmDetailView({
 					value: (
 						<Link
 							href={buildVideoHref({ q: detail.location })}
-							className="underline decoration-primary-foreground/25 underline-offset-2 transition-colors fine-hover:text-brand fine-hover:decoration-brand"
+							className="text-primary-foreground underline decoration-primary-foreground/25 underline-offset-2 transition-colors fine-hover:text-brand-on-dark fine-hover:decoration-brand-on-dark"
 						>
 							{detail.location}
 						</Link>
@@ -306,7 +306,7 @@ export async function ShortFilmDetailView({
 											<MapPinIcon className="size-4" aria-hidden />
 											<Link
 												href={buildVideoHref({ q: detail.location })}
-												className="underline decoration-primary-foreground/25 underline-offset-2 transition-colors fine-hover:text-brand-on-dark fine-hover:decoration-brand-on-dark"
+												className="text-primary-foreground underline decoration-primary-foreground/25 underline-offset-2 transition-colors fine-hover:text-brand-on-dark fine-hover:decoration-brand-on-dark"
 											>
 												{detail.location}
 											</Link>
@@ -440,7 +440,7 @@ export async function ShortFilmDetailView({
 														{id != null ? (
 															<Link
 																href={videoTopicHref(id, "/videos/shortfilms")}
-																className="w-fit text-label text-primary-foreground/55 underline decoration-primary-foreground/25 underline-offset-2 transition-colors fine-hover:text-brand fine-hover:decoration-brand"
+																className="w-fit text-label text-primary-foreground/55 underline decoration-primary-foreground/25 underline-offset-2 transition-colors fine-hover:text-brand-on-dark fine-hover:decoration-brand-on-dark"
 															>
 																{name}
 															</Link>
