@@ -46,6 +46,12 @@
 	   the site is the same exact brand value. */
 	--green-600: #19563a;
 
+	/* Light tint of the same green — brand-coloured TEXT on dark surfaces
+	   (film/detail pages). --green-700 text on --warm-900 reads ~1.9:1, so
+	   any accent copy sitting on the dark theme uses this step instead;
+	   fills keep the exact brand green untouched. */
+	--green-300: #7cc79a;
+
 	/* Deep institute green. Authored as a literal hex, NOT an oklch ramp step:
 	   it is an exact brand value handed to us, so it must round-trip byte-for-
 	   byte rather than stay "tunable". Referenced ONLY via --color-brand below. */
@@ -93,6 +99,9 @@
 	   underlines, the ئەرشیڤ/کتێبخانە boxes, publication menu rows and the
 	   "زیاتر" CTA fills. Text on top is always pure white (7.6:1 — WCAG AA ✓). */
 	--color-brand: var(--green-700);
+	/* Brand green lifted for legibility on the dark theme — use for
+	   text/icons on bg-foreground surfaces only, never for fills. */
+	--color-brand-on-dark: var(--green-300);
 
 	/* Focus ring — ink for a strong, accessible outline on the cream canvas. */
 	--color-ring: var(--warm-900);

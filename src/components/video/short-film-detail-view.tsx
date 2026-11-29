@@ -284,11 +284,11 @@ export async function ShortFilmDetailView({
 						<ScrollReveal className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,26rem)] lg:gap-10">
 							<ScrollRevealItem className="min-w-0">
 								{detail.topicNames.length > 0 ? (
-									<p className="text-label text-brand">
+									<p className="text-label text-brand-on-dark">
 										{detail.topicNames.join("، ")}
 									</p>
 								) : genreLabel !== "—" ? (
-									<p className="text-label text-brand">{genreLabel}</p>
+									<p className="text-label text-brand-on-dark">{genreLabel}</p>
 								) : null}
 								<h1
 									id="khi-series-title"
@@ -296,10 +296,12 @@ export async function ShortFilmDetailView({
 								>
 									{detail.title}
 								</h1>
-								<ul className="mt-4 flex flex-wrap items-center gap-2 text-label text-primary-foreground/70">
+								<ul className="mt-4 flex flex-wrap items-center gap-2 text-label text-primary-foreground/80">
 									<li className="inline-flex items-center gap-1.5 border border-primary-foreground/20 bg-primary-foreground/4 px-3 py-1.5">
 										<QueueListIcon className="size-4" aria-hidden />
-										{t("shortfilms.series.episodeCount", { count: detail.clips.length })}
+										{t("shortfilms.series.episodeCount", {
+											count: detail.clips.length,
+										})}
 									</li>
 									{durationLabel ? (
 										<li
@@ -315,7 +317,7 @@ export async function ShortFilmDetailView({
 											<MapPinIcon className="size-4" aria-hidden />
 											<Link
 												href={buildVideoHref({ q: detail.location })}
-												className="underline decoration-primary-foreground/25 underline-offset-2 transition-colors fine-hover:text-brand fine-hover:decoration-brand"
+												className="underline decoration-primary-foreground/25 underline-offset-2 transition-colors fine-hover:text-brand-on-dark fine-hover:decoration-brand-on-dark"
 											>
 												{detail.location}
 											</Link>
@@ -325,7 +327,7 @@ export async function ShortFilmDetailView({
 							</ScrollRevealItem>
 
 							<ScrollRevealItem className="min-w-0">
-								<h2 className="text-label font-semibold uppercase tracking-wider text-primary-foreground/55">
+								<h2 className="text-label font-semibold uppercase tracking-wider text-brand-on-dark">
 									{t("shortfilms.series.aboutFilm")}
 								</h2>
 								{detail.description ? (
@@ -335,14 +337,20 @@ export async function ShortFilmDetailView({
 									/>
 								) : null}
 								{producerLabel ? (
-									<p className="mt-3 text-label text-primary-foreground/50">
-										{t("shortfilms.series.producedBy", { producer: producerLabel })}
+									<p className="mt-3 text-label text-primary-foreground/60">
+										{t("shortfilms.series.producedBy", {
+											producer: producerLabel,
+										})}
 									</p>
 								) : null}
 								{fileRows.length > 0 ? (
 									<dl className="mt-4 divide-y divide-primary-foreground/12 border-t border-primary-foreground/15">
 										{fileRows.map((row) => (
-											<MetaRow key={row.label} label={row.label} value={row.value} />
+											<MetaRow
+												key={row.label}
+												label={row.label}
+												value={row.value}
+											/>
 										))}
 									</dl>
 								) : null}
@@ -383,130 +391,130 @@ export async function ShortFilmDetailView({
 			) : null}
 
 			{!isSeries ? (
-			<div
-				className={cn(
-					homeInsetClass,
-					// pb matches the shared section seam: pb + hairline + pt below.
-					// 2xl: homeInsetClass's canvas padding lives on this same element,
-					// so a max-w here would squeeze the content box — release it and
-					// let the padding define the centered 96rem canvas.
-					"mx-auto max-w-7xl pt-8 pb-5 sm:pt-10 sm:pb-6 lg:pt-12 2xl:max-w-none",
-				)}
-			>
-				<ScrollReveal className="grid items-stretch gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(17rem,24rem)] lg:gap-8 xl:grid-cols-[minmax(0,1.1fr)_minmax(19rem,26rem)] xl:gap-10 2xl:grid-cols-[minmax(0,1.1fr)_minmax(19rem,30rem)] 2xl:gap-14">
-					<ScrollRevealItem className="min-w-0">
-						<VideoPlayerFrame
-							playerKind={detail.playerKind}
-							playableSrc={detail.playableSrc}
-							title={detail.title}
-							poster={detail.coverUrl}
-							noSourceLabel={t("detail.noSource")}
-							variant="cinema"
-							surfaceOverlay={
-								detail.coverUrl ? (
-									<CoverLightbox
-										src={detail.coverUrl}
-										alt={detail.title}
-										caption={detail.title}
-										closeLabel={t("detail.lightboxClose")}
-										triggerLabel={t("detail.lightboxOpen")}
-										// max-w-fit: the trigger's base w-full outranks a w-auto
-										// override in the compiled sheet (plain cn, no tw-merge) —
-										// cap the width instead.
-										className="absolute end-3 top-3 z-10 max-w-fit"
-									>
-										<span className="inline-flex size-9 items-center justify-center border border-primary-foreground/25 bg-primary text-primary-foreground transition-opacity fine-hover:opacity-90">
-											<ArrowsPointingOutIcon
-												aria-hidden="true"
-												className="size-4"
-											/>
-										</span>
-									</CoverLightbox>
-								) : null
-							}
-							clips={detail.clips}
-							activeClipNumber={detail.activeClipNumber}
-							sceneLabels={{
-								title: t("shortfilms.detail.scenes"),
-								play: t("shortfilms.detail.playScene"),
-								nowPlaying: t("shortfilms.detail.nowScreening"),
-								scene: t("shortfilms.detail.scene"),
-							}}
-						/>
-					</ScrollRevealItem>
-
-					<ScrollRevealItem className="flex min-w-0">
-						<aside className="flex w-full flex-col justify-between gap-6 border border-primary-foreground/15 bg-primary-foreground/3 p-5 sm:p-6 lg:sticky lg:top-24 lg:self-start">
-							<div className="flex flex-col gap-4">
-								{detail.topicNames.length > 0 ? (
-									<span className="inline-flex flex-wrap items-center gap-x-1">
-										{detail.topicNames.map((name, index) => {
-											const id = detail.topicIds[index];
-											return (
-												<span key={id ?? name}>
-													{id != null ? (
-														<Link
-															href={videoTopicHref(id, "/videos/shortfilms")}
-															className="w-fit text-label text-primary-foreground/55 underline decoration-primary-foreground/25 underline-offset-2 transition-colors fine-hover:text-brand fine-hover:decoration-brand"
-														>
-															{name}
-														</Link>
-													) : (
-														<span className="text-label text-primary-foreground/55">
-															{name}
-														</span>
-													)}
-													{index < detail.topicNames.length - 1 ? "، " : ""}
-												</span>
-											);
-										})}
-									</span>
-								) : null}
-
-								<h2 className="font-heading text-h2 font-bold leading-[1.12] text-balance text-primary-foreground xl:text-h1">
-									{detail.title}
-								</h2>
-
-								{durationLabel && (
-									<div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-label text-primary-foreground/50">
-										{durationLabel ? (
-											<span dir="ltr" className="tabular-nums">
-												{durationLabel}
+				<div
+					className={cn(
+						homeInsetClass,
+						// pb matches the shared section seam: pb + hairline + pt below.
+						// 2xl: homeInsetClass's canvas padding lives on this same element,
+						// so a max-w here would squeeze the content box — release it and
+						// let the padding define the centered 96rem canvas.
+						"mx-auto max-w-7xl pt-8 pb-5 sm:pt-10 sm:pb-6 lg:pt-12 2xl:max-w-none",
+					)}
+				>
+					<ScrollReveal className="grid items-stretch gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(17rem,24rem)] lg:gap-8 xl:grid-cols-[minmax(0,1.1fr)_minmax(19rem,26rem)] xl:gap-10 2xl:grid-cols-[minmax(0,1.1fr)_minmax(19rem,30rem)] 2xl:gap-14">
+						<ScrollRevealItem className="min-w-0">
+							<VideoPlayerFrame
+								playerKind={detail.playerKind}
+								playableSrc={detail.playableSrc}
+								title={detail.title}
+								poster={detail.coverUrl}
+								noSourceLabel={t("detail.noSource")}
+								variant="cinema"
+								surfaceOverlay={
+									detail.coverUrl ? (
+										<CoverLightbox
+											src={detail.coverUrl}
+											alt={detail.title}
+											caption={detail.title}
+											closeLabel={t("detail.lightboxClose")}
+											triggerLabel={t("detail.lightboxOpen")}
+											// max-w-fit: the trigger's base w-full outranks a w-auto
+											// override in the compiled sheet (plain cn, no tw-merge) —
+											// cap the width instead.
+											className="absolute end-3 top-3 z-10 max-w-fit"
+										>
+											<span className="inline-flex size-9 items-center justify-center border border-primary-foreground/25 bg-primary text-primary-foreground transition-opacity fine-hover:opacity-90">
+												<ArrowsPointingOutIcon
+													aria-hidden="true"
+													className="size-4"
+												/>
 											</span>
-										) : null}
-									</div>
-								)}
+										</CoverLightbox>
+									) : null
+								}
+								clips={detail.clips}
+								activeClipNumber={detail.activeClipNumber}
+								sceneLabels={{
+									title: t("shortfilms.detail.scenes"),
+									play: t("shortfilms.detail.playScene"),
+									nowPlaying: t("shortfilms.detail.nowScreening"),
+									scene: t("shortfilms.detail.scene"),
+								}}
+							/>
+						</ScrollRevealItem>
 
-								{detail.tags.length > 1 ? (
-									<div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
-										{detail.tags.slice(1, 5).map((tag) => (
-											<Link
-												key={tag}
-												href={videoTagHref(tag, "/videos/shortfilms")}
-												className="text-body font-bold text-primary-foreground/80 no-underline transition-opacity fine-hover:opacity-75"
-											>
-												#{tag}
-											</Link>
+						<ScrollRevealItem className="flex min-w-0">
+							<aside className="flex w-full flex-col justify-between gap-6 border border-primary-foreground/15 bg-primary-foreground/3 p-5 sm:p-6 lg:sticky lg:top-24 lg:self-start">
+								<div className="flex flex-col gap-4">
+									{detail.topicNames.length > 0 ? (
+										<span className="inline-flex flex-wrap items-center gap-x-1">
+											{detail.topicNames.map((name, index) => {
+												const id = detail.topicIds[index];
+												return (
+													<span key={id ?? name}>
+														{id != null ? (
+															<Link
+																href={videoTopicHref(id, "/videos/shortfilms")}
+																className="w-fit text-label text-primary-foreground/55 underline decoration-primary-foreground/25 underline-offset-2 transition-colors fine-hover:text-brand fine-hover:decoration-brand"
+															>
+																{name}
+															</Link>
+														) : (
+															<span className="text-label text-primary-foreground/55">
+																{name}
+															</span>
+														)}
+														{index < detail.topicNames.length - 1 ? "، " : ""}
+													</span>
+												);
+											})}
+										</span>
+									) : null}
+
+									<h2 className="font-heading text-h2 font-bold leading-[1.12] text-balance text-primary-foreground xl:text-h1">
+										{detail.title}
+									</h2>
+
+									{durationLabel && (
+										<div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-label text-primary-foreground/50">
+											{durationLabel ? (
+												<span dir="ltr" className="tabular-nums">
+													{durationLabel}
+												</span>
+											) : null}
+										</div>
+									)}
+
+									{detail.tags.length > 1 ? (
+										<div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
+											{detail.tags.slice(1, 5).map((tag) => (
+												<Link
+													key={tag}
+													href={videoTagHref(tag, "/videos/shortfilms")}
+													className="text-body font-bold text-primary-foreground/80 no-underline transition-opacity fine-hover:opacity-75"
+												>
+													#{tag}
+												</Link>
+											))}
+										</div>
+									) : null}
+								</div>
+
+								{metaRows.length > 0 ? (
+									<dl className="divide-y divide-primary-foreground/12 border-t border-primary-foreground/15">
+										{metaRows.map((row) => (
+											<MetaRow
+												key={row.label}
+												label={row.label}
+												value={row.value}
+											/>
 										))}
-									</div>
+									</dl>
 								) : null}
-							</div>
-
-							{metaRows.length > 0 ? (
-								<dl className="divide-y divide-primary-foreground/12 border-t border-primary-foreground/15">
-									{metaRows.map((row) => (
-										<MetaRow
-											key={row.label}
-											label={row.label}
-											value={row.value}
-										/>
-									))}
-								</dl>
-							) : null}
-						</aside>
-					</ScrollRevealItem>
-				</ScrollReveal>
-			</div>
+							</aside>
+						</ScrollRevealItem>
+					</ScrollReveal>
+				</div>
 			) : null}
 
 			{/* One shared seam between program sections: space-y + hairline + pt. */}
@@ -531,7 +539,7 @@ export async function ShortFilmDetailView({
 								)}
 								{fileRows.length > 0 ? (
 									<aside className="h-fit border border-primary-foreground/15 bg-primary-foreground/3 p-5 lg:sticky lg:top-24">
-										<h2 className="text-label font-semibold uppercase tracking-wider text-primary-foreground/55">
+										<h2 className="text-label font-semibold uppercase tracking-wider text-brand-on-dark">
 											{t("shortfilms.detail.fileInfo")}
 										</h2>
 										<dl className="mt-2 divide-y divide-primary-foreground/12">
