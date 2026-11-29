@@ -253,14 +253,14 @@ export function FilmSeries({
 
 					{activeClip?.descriptionHtml ? (
 						<div
-							className="mt-3 text-body leading-loose text-primary-foreground/80 [&_:is(h1,h2,h3,h4,h5,h6)]:font-semibold [&_:is(h1,h2,h3,h4,h5,h6)]:text-primary-foreground [&_a]:text-primary-foreground [&_a]:decoration-primary-foreground/40 [&_blockquote]:border-primary-foreground/25 [&_blockquote]:text-primary-foreground/70 [&_code]:bg-primary-foreground/10 [&_strong]:text-primary-foreground"
+							className="mt-3 text-justify text-body leading-loose text-primary-foreground/80 [&_:is(h1,h2,h3,h4,h5,h6)]:font-semibold [&_:is(h1,h2,h3,h4,h5,h6)]:text-primary-foreground [&_a]:text-primary-foreground [&_a]:decoration-primary-foreground/40 [&_blockquote]:border-primary-foreground/25 [&_blockquote]:text-primary-foreground/70 [&_code]:bg-primary-foreground/10 [&_strong]:text-primary-foreground"
 							// biome-ignore lint/security/noDangerouslySetInnerHtml: sanitized during resolve (sanitize-html allowlist), never raw CMS markup.
 							dangerouslySetInnerHTML={{
 								__html: activeClip.descriptionHtml,
 							}}
 						/>
 					) : activeClip?.description ? (
-						<p className="mt-3 text-body leading-loose text-primary-foreground/80">
+						<p className="mt-3 text-justify text-body leading-loose text-primary-foreground/80">
 							{activeClip.description}
 						</p>
 					) : null}
@@ -318,7 +318,7 @@ export function FilmSeries({
 			</div>
 
 			{/* Playlist — sticky panel matching the reference design. */}
-			<aside className="min-w-0 border border-primary-foreground/15 bg-primary-foreground/3 p-4 lg:sticky lg:top-24">
+			<aside className="flex min-w-0 flex-col border border-primary-foreground/15 bg-primary-foreground/3 p-4 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)]">
 				<div className="flex items-start justify-between gap-3">
 					<div className="min-w-0">
 						<h2 className="font-heading text-small font-semibold text-primary-foreground">
@@ -357,7 +357,8 @@ export function FilmSeries({
 
 				<ol
 					ref={listRef}
-					className="mt-3 max-h-[35rem] space-y-1 overflow-y-auto"
+					className="mt-3 min-h-0 space-y-1 overflow-y-auto lg:flex-1"
+					style={{ maxHeight: "min(35rem, 60dvh)" }}
 				>
 					{clips.map((clip, i) => {
 						const isActive = i === activeIndex;

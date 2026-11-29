@@ -821,7 +821,7 @@
 				"partOf": "بەشی {n} لە {total}",
 				"previousPart": "بەشی پێشوو",
 				"nextPart": "بەشی داهاتوو",
-				"autoplay": "پەخشی خۆکار",
+				"autoplay": "خۆکار",
 				"producedBy": "بەرهەمی {producer}"
 			}
 		}

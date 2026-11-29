@@ -289,7 +289,7 @@ export async function ShortFilmDetailView({
 								{detail.description ? (
 									<RichText
 										content={detail.description}
-										className="mt-4 max-w-prose text-body leading-relaxed text-primary-foreground/85"
+										className="mt-4 max-w-prose text-justify text-body leading-relaxed text-primary-foreground/85"
 									/>
 								) : null}
 								{producerLabel ? (
