@@ -244,7 +244,8 @@ export async function ShortFilmDetailView({
 		<article className="min-h-svh bg-foreground text-primary-foreground">
 			<header
 				className={cn(
-					"sticky top-0 z-20 border-b border-primary-foreground/20 bg-foreground/95 backdrop-blur-md",
+					"sticky top-0 z-20 bg-foreground/95 backdrop-blur-md",
+					!isSeries && "border-b border-primary-foreground/20",
 					homeInsetClass,
 				)}
 			>
