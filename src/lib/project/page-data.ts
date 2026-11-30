@@ -16,7 +16,6 @@ export type ProjectsFilterOption = {
 export type ProjectsPageData = {
 	allItems: ProjectListItem[];
 	items: ProjectListItem[];
-	yearOptions: ProjectsFilterOption[];
 	typeOptions: ProjectsFilterOption[];
 	totalElements: number;
 	totalPages: number;
@@ -40,10 +39,6 @@ export async function loadProjectsPageData(
 	const allItems = await getProjectListItems(locale);
 	const years = getProjectYears(allItems);
 	const types = getProjectTypeOptions(allItems);
-	const yearOptions = years.map((label) => ({
-		label,
-		count: filterProjects(allItems, { year: label }).length,
-	}));
 	const typeOptions = types.map((label) => ({
 		label,
 		count: filterProjects(allItems, { type: label }).length,
@@ -70,7 +65,6 @@ export async function loadProjectsPageData(
 	return {
 		allItems,
 		items,
-		yearOptions,
 		typeOptions,
 		totalElements,
 		totalPages,

@@ -15,7 +15,6 @@ type ProjectsShellProps = {
 	currentPage: number;
 	totalPages: number;
 	typeOptions: ProjectsFilterOption[];
-	yearOptions: ProjectsFilterOption[];
 	activeYear: string | null;
 	activeType: string | null;
 	activeQuery: string | null;
@@ -31,7 +30,6 @@ export function ProjectsShell({
 	currentPage,
 	totalPages,
 	typeOptions,
-	yearOptions,
 	activeYear,
 	activeType,
 	activeQuery,
@@ -49,7 +47,6 @@ export function ProjectsShell({
 			<div className="mx-auto max-w-[88rem] px-6 pt-6 pb-12 sm:px-8 sm:pt-8 sm:pb-16 lg:pt-10 lg:pb-20">
 				<ProjectsFilterBar
 					typeOptions={typeOptions}
-					yearOptions={yearOptions}
 					activeYear={activeYear}
 					activeType={activeType}
 					activeQuery={activeQuery}

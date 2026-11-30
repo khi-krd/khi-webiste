@@ -14,7 +14,6 @@ import { useScrollToSection } from "@/lib/use-scroll-to-section";
 
 type ProjectsFilterBarProps = {
 	typeOptions: ProjectsFilterOption[];
-	yearOptions: ProjectsFilterOption[];
 	activeYear?: string | null;
 	activeType?: string | null;
 	activeQuery?: string | null;
@@ -23,13 +22,12 @@ type ProjectsFilterBarProps = {
 };
 
 /**
- * Style D — the writings-page bar: search + جۆر and ساڵ segments (both
- * single-select radio lists — the projects endpoint takes one of each).
- * State lives in the URL.
+ * Style D — the writings-page bar: search + a جۆر segment (single-select —
+ * the projects endpoint takes one type). ?year= deep links still filter;
+ * they just have no picker. State lives in the URL.
  */
 export function ProjectsFilterBar({
 	typeOptions,
-	yearOptions,
 	activeYear,
 	activeType,
 	activeQuery,
@@ -71,12 +69,6 @@ export function ProjectsFilterBar({
 		count: option.count,
 	}));
 
-	const years: FilterOption[] = yearOptions.map((option) => ({
-		id: option.label,
-		label: option.label,
-		count: option.count,
-	}));
-
 	return (
 		<UnifiedSearchBar
 			className={className}
@@ -95,24 +87,14 @@ export function ProjectsFilterBar({
 				cancel();
 				navigate({ q: v });
 			}}
-			extra={[
-				{
-					label: t("detail.type"),
-					allLabel: t("filter.all"),
-					noMatch: t("filters.noTypes"),
-					options: types,
-					selected: activeType ?? null,
-					onChange: (id) => navigate({ type: id }),
-				},
-				{
-					label: t("filters.years"),
-					allLabel: t("filters.allYears"),
-					noMatch: t("filters.noYears"),
-					options: years,
-					selected: activeYear ?? null,
-					onChange: (id) => navigate({ year: id }),
-				},
-			]}
+			extra={{
+				label: t("detail.type"),
+				allLabel: t("filter.all"),
+				noMatch: t("filters.noTypes"),
+				options: types,
+				selected: activeType ?? null,
+				onChange: (id) => navigate({ type: id }),
+			}}
 			resultCount={resultCount}
 		/>
 	);

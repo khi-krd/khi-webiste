@@ -58,7 +58,6 @@ export default async function ProjectsPage({
 				totalPages={pageData.totalPages}
 				resultCount={pageData.totalElements}
 				typeOptions={pageData.typeOptions}
-				yearOptions={pageData.yearOptions}
 				activeYear={pageData.activeYear}
 				activeType={pageData.activeType}
 				activeQuery={pageData.activeQuery}
