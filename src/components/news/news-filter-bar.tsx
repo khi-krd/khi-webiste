@@ -16,7 +16,6 @@ import { useScrollToSection } from "@/lib/use-scroll-to-section";
 type NewsFilterBarProps = {
 	categories: NewsCategoryOption[];
 	subCategories?: NewsCategoryOption[];
-	tags?: string[];
 	activeCategory?: string | null;
 	activeSubCategory?: string | null;
 	activeTag?: string | null;
@@ -33,7 +32,6 @@ type NewsFilterBarProps = {
 export function NewsFilterBar({
 	categories,
 	subCategories,
-	tags,
 	activeCategory,
 	activeSubCategory,
 	activeTag,
@@ -79,15 +77,6 @@ export function NewsFilterBar({
 	const subCategoryOptions: FilterOption[] = (subCategories ?? []).map(
 		(option) => ({ id: option.key, label: option.label }),
 	);
-	// A deep-linked tag may sit outside the collected list — pin it so it can
-	// still be seen and cleared.
-	const tagOptions: FilterOption[] = useMemo(() => {
-		const options = (tags ?? []).map((tag) => ({ id: tag, label: tag }));
-		if (activeTag && !(tags ?? []).includes(activeTag)) {
-			options.unshift({ id: activeTag, label: activeTag });
-		}
-		return options;
-	}, [tags, activeTag]);
 
 	const extras: UnifiedExtraList[] = [];
 	if (categoryOptions.length) {
@@ -110,17 +99,6 @@ export function NewsFilterBar({
 			onChange: (id) => navigate({ subcategory: id }),
 		});
 	}
-	if (tagOptions.length) {
-		extras.push({
-			label: t("filter.tags"),
-			allLabel: t("filter.all"),
-			noMatch: t("filter.noTags"),
-			options: tagOptions,
-			selected: activeTag ?? null,
-			onChange: (id) => navigate({ tag: id }),
-		});
-	}
-
 	return (
 		<UnifiedSearchBar
 			className={className}

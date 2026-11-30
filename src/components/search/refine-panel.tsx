@@ -35,8 +35,7 @@ type FacetLabelKey =
 	| "facetDialect"
 	| "facetRegion"
 	| "facetSubject"
-	| "facetGenre"
-	| "facetTag";
+	| "facetGenre";
 
 type GroupDef = {
 	facet: keyof PlatformFacets;
@@ -86,11 +85,6 @@ const GROUPS: GroupDef[] = [
 		facet: "genres",
 		labelKey: "facetGenre",
 		mode: { kind: "repeated", param: "genre" },
-	},
-	{
-		facet: "tags",
-		labelKey: "facetTag",
-		mode: { kind: "repeated", param: "tag" },
 	},
 ];
 

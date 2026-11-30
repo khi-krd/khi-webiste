@@ -25,7 +25,6 @@ type NewsShellProps = {
 	sectionTitle: string;
 	categories: NewsCategoryOption[];
 	subCategories?: NewsCategoryOption[];
-	tags?: string[];
 	currentPage: number;
 	totalPages: number;
 	activeCategory?: string | null;
@@ -49,7 +48,6 @@ export function NewsShell({
 	sectionTitle,
 	categories,
 	subCategories,
-	tags,
 	currentPage,
 	totalPages,
 	activeCategory,
@@ -122,7 +120,6 @@ export function NewsShell({
 					<NewsFilterBar
 						categories={categories}
 						subCategories={subCategories}
-						tags={tags}
 						activeCategory={activeCategory}
 						activeSubCategory={activeSubCategory}
 						activeTag={activeTag}

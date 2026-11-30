@@ -49,8 +49,7 @@ export default async function NewsPage({
 	setRequestLocale(locale);
 
 	const t = await getTranslations("News");
-	const { categories, subCategories, tags } =
-		await getNewsFilterOptions(locale);
+	const { categories, subCategories } = await getNewsFilterOptions(locale);
 	const activeCategory =
 		category && isKnownCategory(category, categories) ? category : null;
 	const activeSubCategory =
@@ -114,7 +113,6 @@ export default async function NewsPage({
 				sectionTitle={sectionTitle}
 				categories={categories}
 				subCategories={subCategories}
-				tags={tags}
 				currentPage={currentPage}
 				totalPages={totalPages}
 				resultCount={filtered.length}
