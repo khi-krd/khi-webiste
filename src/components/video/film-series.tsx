@@ -370,7 +370,7 @@ export function FilmSeries({
 									aria-current={isActive ? "true" : undefined}
 									onClick={() => goTo(i)}
 									className={cn(
-										"flex w-full items-center gap-3 border p-2.5 text-start transition-colors",
+										"flex w-full items-center gap-2.5 border p-2 text-start transition-colors sm:gap-3 sm:p-2.5",
 										isActive
 											? "border-brand-on-dark/50 bg-brand/15"
 											: "border-transparent fine-hover:border-primary-foreground/20 fine-hover:bg-primary-foreground/5",
@@ -390,7 +390,7 @@ export function FilmSeries({
 											i + 1
 										)}
 									</span>
-									<span className="relative aspect-video w-32 shrink-0 overflow-hidden bg-primary-foreground/10">
+									<span className="relative aspect-video w-24 shrink-0 overflow-hidden bg-primary-foreground/10 sm:w-32">
 										{clip.coverUrl ? (
 											<NextImage
 												src={clip.coverUrl}

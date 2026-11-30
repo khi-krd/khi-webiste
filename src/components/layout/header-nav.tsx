@@ -63,7 +63,7 @@ export function HeaderNav({ navMenu = [] }: { navMenu?: NavMenuOverride[] }) {
 					/>
 				</button>
 
-				<div className={cn(utilityTrayClass, "hidden sm:flex")}>
+				<div className={utilityTrayClass}>
 					<button
 						type="button"
 						onClick={openSearch}
@@ -77,7 +77,9 @@ export function HeaderNav({ navMenu = [] }: { navMenu?: NavMenuOverride[] }) {
 						/>
 					</button>
 
-					<LanguageSwitcher variant="dropdown" embedded />
+					<div className="hidden sm:flex">
+						<LanguageSwitcher variant="dropdown" embedded />
+					</div>
 				</div>
 			</div>
 

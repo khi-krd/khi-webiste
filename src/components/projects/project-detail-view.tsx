@@ -207,7 +207,7 @@ export function ProjectDetailView({
 							project.status ||
 							project.projectDate ||
 							project.location) && (
-							<dl className="mt-8 grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4">
+							<dl className="mt-8 grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4 max-sm:[&>:last-child:nth-child(odd)]:col-span-2">
 								{(project.projectTypes?.length
 									? project.projectTypes
 									: project.projectType

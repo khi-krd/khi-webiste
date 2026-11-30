@@ -21,9 +21,12 @@ import { cn } from "@/lib/utils";
 export async function Logo({
 	className,
 	reverse = false,
+	compactAtLg = false,
 }: {
 	className?: string;
 	reverse?: boolean;
+	/** Hide the name line in the 1024–1279px band, where the inline nav needs the room. */
+	compactAtLg?: boolean;
 } = {}) {
 	const t = await getTranslations("Nav");
 	const locale = await getLocale();
@@ -64,6 +67,7 @@ export async function Logo({
 				dir={isSorani ? "rtl" : "ltr"}
 				className={cn(
 					"hidden min-w-0 whitespace-nowrap text-small font-bold leading-[1.2] sm:block lg:text-body",
+					compactAtLg && "lg:hidden xl:block",
 					// --font-app-heading on ckb resolves to the dashboard-picked
 					// face when one is active, else Vazirmatn — Arabic-capable in
 					// both cases, unlike font-heading on ku (Clash Display).

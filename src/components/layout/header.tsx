@@ -40,13 +40,13 @@ export async function Header() {
 
 	return (
 		<HeaderShell>
-			<Container className="header-scale dir-row-unmirrored relative flex h-16 max-w-none items-center justify-between gap-4 px-8 sm:h-20 sm:px-10 2xl:max-w-[var(--canvas)]">
-				<div className="dir-row-unmirrored flex min-w-0 items-center gap-4 sm:gap-6">
-					<Logo />
+			<Container className="header-scale dir-row-unmirrored relative flex h-16 max-w-none items-center justify-between gap-3 px-4 sm:h-20 sm:gap-4 sm:px-6 lg:px-8 xl:px-10 2xl:max-w-[var(--canvas)]">
+				<div className="dir-row-unmirrored flex min-w-0 items-center gap-4 xl:gap-6">
+					<Logo compactAtLg />
 
 					<nav
 						aria-label={t("primary")}
-						className="hidden items-center gap-0.5 sm:flex sm:gap-1"
+						className="hidden items-center gap-0.5 lg:flex xl:gap-1"
 					>
 						<Link href={SERVICES_HREF} className={navLinkClass}>
 							{t("services")}
@@ -60,8 +60,8 @@ export async function Header() {
 
 				{/* Wider seam here keeps the link group clearly apart from the
 				    search/language tray. */}
-				<div className="dir-row-unmirrored flex min-w-0 items-center gap-2 sm:gap-32">
-					<div className="hidden items-center gap-0.5 sm:flex sm:gap-1">
+				<div className="dir-row-unmirrored flex min-w-0 items-center gap-2 sm:gap-3 lg:gap-8 xl:gap-16 2xl:gap-32">
+					<div className="hidden items-center gap-0.5 lg:flex xl:gap-1">
 						<PublicationsDropdown />
 
 						<a

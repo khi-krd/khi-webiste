@@ -57,7 +57,7 @@ export function NewsMediaGallery({
 				{title}
 			</h2>
 
-			<ul className="mt-4 flex flex-wrap gap-2.5 sm:gap-3">
+			<ul className="mt-4 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:gap-3">
 				{items.map((item, index) => {
 					const label = item.caption ?? articleTitle;
 
@@ -68,7 +68,7 @@ export function NewsMediaGallery({
 								onClick={() => openGalleryItem(index)}
 								aria-label={label}
 								className={cn(
-									"group relative block w-56 overflow-hidden border border-border bg-sunken sm:w-60",
+									"group relative block w-full overflow-hidden border border-border bg-sunken sm:w-60",
 									"cursor-pointer transition-colors fine-hover:border-border-strong",
 								)}
 							>
@@ -77,7 +77,7 @@ export function NewsMediaGallery({
 										src={thumbnailSrc(item)}
 										alt=""
 										aspectRatio="square"
-										sizes="240px"
+										sizes="(min-width: 640px) 240px, 50vw"
 										className="border-0"
 										imageClassName={cn(
 											"brightness-[0.94] saturate-[0.9] transition-[filter,transform] duration-500",

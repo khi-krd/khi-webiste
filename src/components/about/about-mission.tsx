@@ -48,14 +48,14 @@ export function AboutMission({
 					<ScrollRevealItem>
 						{/* dir-row-unmirrored pins the mark to the physical LEFT of
 						    the text in both locales; the text keeps its own direction. */}
-						<div className="dir-row-unmirrored flex items-start gap-5 sm:gap-8">
+						<div className="dir-row-unmirrored block sm:flex sm:items-start sm:gap-8">
 							{logoUrl ? (
 								<Image
 									src={logoUrl}
 									alt={logoAlt ?? ""}
 									width={120}
 									height={120}
-									className="size-20 shrink-0 object-contain sm:size-28"
+									className="mb-5 block size-16 shrink-0 object-contain sm:mb-0 sm:size-28"
 								/>
 							) : null}
 							<div className="min-w-0 flex-1">

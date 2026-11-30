@@ -578,9 +578,16 @@
     padding: 6px;
     gap: 0;
   }
+  /* Segments wrap into rows of two (an odd one takes the full row) instead
+     of squeezing to zero width beside each other. */
   .usb__segment,
   .usb__segment--narrow {
+    flex: 1 1 120px;
     min-width: 0;
+    border-top: 1px solid var(--f-line);
+  }
+  .usb__divider {
+    display: none;
   }
   .usb--inline-types .usb__segment {
     flex: 1 1 100%;
