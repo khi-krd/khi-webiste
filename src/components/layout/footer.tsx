@@ -138,7 +138,7 @@ type FooterNavPanelProps = {
 
 function FooterNavPanel({ title, links, resolveLabel }: FooterNavPanelProps) {
 	return (
-		<nav aria-label={title} className="flex min-w-52 flex-col sm:min-w-60">
+		<nav aria-label={title} className="flex min-w-0 flex-col sm:min-w-60">
 			<ul className="flex flex-col gap-1">
 				{links.map((item) => {
 					const label = resolveLabel(item);
@@ -153,7 +153,7 @@ function FooterNavPanel({ title, links, resolveLabel }: FooterNavPanelProps) {
 									rel="noreferrer"
 									className={cn(
 										"group flex w-full items-center justify-between gap-4 py-2.5",
-										"font-heading text-[1.25rem] font-medium leading-snug text-primary-foreground/75 lg:text-[1.375rem]",
+										"font-heading text-[1.0625rem] font-medium leading-snug text-primary-foreground/75 sm:text-[1.25rem] lg:text-[1.375rem]",
 										"no-underline transition-colors duration-200 fine-hover:text-primary-foreground",
 									)}
 								>
@@ -294,7 +294,7 @@ export async function Footer() {
 							    equal tracks pushed the two lists to opposite page edges.
 							    justify-center centers the block under the watermark while
 							    each column keeps its own intrinsic width. */}
-								<div className="mt-9 flex flex-wrap justify-center gap-x-20 gap-y-6 sm:gap-x-32 lg:mt-10.5 lg:gap-x-40">
+								<div className="mt-9 grid grid-cols-2 items-start gap-x-6 gap-y-8 sm:flex sm:flex-wrap sm:justify-center sm:gap-x-32 lg:mt-10.5 lg:gap-x-40">
 									{navPanels.map((panel) => (
 										<FooterNavPanel
 											key={panel.key}

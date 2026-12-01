@@ -5,8 +5,9 @@ import { AboutHero } from "@/components/about/about-hero";
 import { AboutMission } from "@/components/about/about-mission";
 import { AboutPartners } from "@/components/about/about-partners";
 import { AboutTeamShowcase } from "@/components/about/about-team-showcase";
+import { RichPage } from "@/components/rich-page/rich-page";
 import { VisuallyHidden } from "@/components/ui/visually-hidden";
-import { resolveFounderFromAbout } from "@/lib/about/resolve";
+import { resolveFounderFromAbout, resolveRichPage } from "@/lib/about/resolve";
 import {
 	getAboutFounder,
 	getAboutHeroMedia,
@@ -19,6 +20,7 @@ import {
 import { getAboutLogoUrl } from "@/lib/api/site-settings";
 import { plainTextFromRichContent } from "@/lib/rich-text";
 import { localeAlternates } from "@/lib/seo/metadata";
+import { excerpt, firstImageSrc } from "@/rich-page/text";
 
 export async function generateMetadata({
 	params,
@@ -31,6 +33,32 @@ export async function generateMetadata({
 	const aboutContent = aboutPage
 		? resolveAboutContent(locale, aboutPage)
 		: null;
+	const rich = resolveRichPage(locale, aboutPage);
+
+	if (rich) {
+		// Rich page: meta description defaults to the first ~155 characters of
+		// the document, the share image to the page's first picture (the hero
+		// poster, else the document's first image).
+		const title = aboutContent?.title?.trim() || t("pageTitle");
+		const description =
+			aboutContent?.metaDescription?.trim() ||
+			excerpt(rich.html, 155) ||
+			t("metaDescription");
+		const hero = await getAboutHeroMedia(locale);
+		const image = hero.poster || firstImageSrc(rich.html);
+		return {
+			alternates: localeAlternates(locale, "/about"),
+			title,
+			description,
+			openGraph: {
+				type: "website",
+				locale,
+				title,
+				description,
+				...(image ? { images: [{ url: image }] } : {}),
+			},
+		};
+	}
 
 	return {
 		alternates: localeAlternates(locale, "/about"),
@@ -55,6 +83,27 @@ export default async function AboutPage({
 	const aboutContent = aboutPage
 		? resolveAboutContent(locale, aboutPage)
 		: null;
+	const rich = resolveRichPage(locale, aboutPage);
+
+	// Published rich page: the hero stays, everything below it is the document
+	// designed in the dashboard. Unpublished (or rolled back): the old page.
+	if (rich) {
+		const heroMedia = await getAboutHeroMedia(locale);
+		return (
+			<main>
+				<VisuallyHidden as="h1">{t("pageTitle")}</VisuallyHidden>
+				<AboutHero
+					poster={heroMedia.poster}
+					videoSrc={heroMedia.videoSrc}
+					title={aboutContent?.title ?? t("heroTitle")}
+					playLabel={t("heroPlayLabel")}
+					closeLabel={t("videoCloseLabel")}
+				/>
+				<RichPage html={rich.html} lang={rich.lang} dir={rich.dir} />
+			</main>
+		);
+	}
+
 	const [heroMedia, founder, offices, partners, managers, siteLogo] =
 		await Promise.all([
 			getAboutHeroMedia(locale),

@@ -6,6 +6,8 @@ export const AboutContentSchema = z.object({
 	subtitle: z.string().nullish(),
 	metaDescription: z.string().nullish(),
 	body: z.string().nullish(),
+	/** About page designer document — shown instead of the old sections while `richPublished`. */
+	richBody: z.string().nullish(),
 });
 
 export const AboutStatSchema = z.object({
@@ -34,6 +36,7 @@ export const AboutSchema = z.object({
 	featuredOrder: z.number().nullish(),
 	featureImageUrl: z.string().nullish(),
 	stats: lenientArray(AboutStatSchema, "about stat"),
+	richPublished: z.boolean().nullish(),
 	createdAt: z.string().nullish(),
 	updatedAt: z.string().nullish(),
 });

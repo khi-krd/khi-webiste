@@ -1,4 +1,7 @@
 @import "tailwindcss";
+/* About rich page — the stylesheet shared byte-for-byte with the dashboard's
+   designer canvas (src/rich-page/). Its tokens are mapped below. */
+@import "../rich-page/rich-page.css";
 
 /* Hover-only utilities — avoid sticky :hover on touch (buttons look "active" after tap). */
 @custom-variant fine-hover {
@@ -1831,4 +1834,35 @@ dialog[open]::backdrop {
 	.khi-eq.is-animated rect {
 		animation: none;
 	}
+}
+
+/* ----------------------------------------------------------------------------
+   About rich page tokens → the site's live tokens (admin colours, type scales
+   and fonts included). The dashboard canvas maps the same --rc-* names to the
+   same values (khi-dashboard components/about/rich-page/frame.tsx).
+   -------------------------------------------------------------------------- */
+.rc-viewport {
+	--rc-bg: var(--color-background, #f7f4ec);
+	--rc-surface: var(--color-surface, #fcfbf7);
+	--rc-sunken: var(--color-sunken, #ebe6db);
+	--rc-fg: var(--color-foreground, #1a1813);
+	--rc-muted: var(--color-muted, #696158);
+	--rc-border: var(--color-border, #e2ddd0);
+	--rc-border-strong: var(--color-border-strong, #877f73);
+	--rc-ring: var(--color-ring, #1a1813);
+	--rc-radius: var(--radius-md, 0px);
+	--rc-text-body: var(--text-body);
+	--rc-text-h2: var(--text-h2);
+	--rc-text-h3: var(--text-h3);
+	--rc-text-card-title: calc(1.125rem * var(--site-scale-title, 1));
+	--rc-text-small: var(--text-small);
+}
+.rc-viewport .rc-doc:lang(ckb) {
+	--rc-font-body: var(--font-app-body), var(--font-vazirmatn), sans-serif;
+	--rc-font-heading: var(--font-app-heading), var(--font-vazirmatn), sans-serif;
+}
+.rc-viewport .rc-doc:lang(ku) {
+	--rc-font-body: var(--font-app-body), var(--font-vazirmatn), sans-serif;
+	--rc-font-heading: var(--font-app-heading), var(--font-archivo),
+		var(--font-vazirmatn), sans-serif;
 }

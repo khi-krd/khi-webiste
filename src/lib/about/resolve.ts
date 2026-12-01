@@ -4,6 +4,7 @@ import type {
 	PartnerItem,
 	TeamMember,
 } from "@/lib/mock/about";
+import { isRichPageEmpty } from "@/rich-page/text";
 import type { About, AboutContent } from "@/types/about";
 import type { Partner } from "@/types/partner";
 import type { TeamMember as ApiTeamMember } from "@/types/team";
@@ -27,6 +28,45 @@ export function resolveAboutContent(
 		return page.ckbContent ?? page.kmrContent ?? null;
 	}
 	return page.kmrContent ?? page.ckbContent ?? null;
+}
+
+export type ResolvedRichPage = {
+	html: string;
+	/** Language of the document actually shown (the other one when this is empty). */
+	lang: "ckb" | "ku";
+	dir: "rtl" | "ltr";
+};
+
+/**
+ * The published rich document for `locale`. When this language has no
+ * document yet the other language's is shown, marked with its own lang/dir.
+ * `null` → the page renders its old sections (also the rollback path).
+ */
+export function resolveRichPage(
+	locale: string,
+	page: About | null,
+): ResolvedRichPage | null {
+	if (!page?.richPublished) {
+		return null;
+	}
+	const ckb = page.ckbContent?.richBody?.trim() || "";
+	const ku = page.kmrContent?.richBody?.trim() || "";
+	const order: ["ckb" | "ku", string][] =
+		locale === "ckb"
+			? [
+					["ckb", ckb],
+					["ku", ku],
+				]
+			: [
+					["ku", ku],
+					["ckb", ckb],
+				];
+	const hit = order.find(([, html]) => !isRichPageEmpty(html));
+	if (!hit) {
+		return null;
+	}
+	const [lang, html] = hit;
+	return { html, lang, dir: lang === "ckb" ? "rtl" : "ltr" };
 }
 
 export function resolveAboutSlug(locale: string, page: About): string | null {

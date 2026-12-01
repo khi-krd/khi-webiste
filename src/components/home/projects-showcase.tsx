@@ -40,19 +40,19 @@ function columnsFor(count: number): number {
 
 /** Static class strings — Tailwind cannot see interpolated variants. */
 const gridColumnsClass: Record<number, string> = {
-	2: "grid-cols-2",
-	3: "grid-cols-2 sm:grid-cols-3",
-	4: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4",
-	5: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5",
+	2: "grid-cols-1 sm:grid-cols-2",
+	3: "grid-cols-1 sm:grid-cols-3",
+	4: "grid-cols-1 sm:grid-cols-3 lg:grid-cols-4",
+	5: "grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5",
 };
 
 /** One complete row when the feed cannot fill two rows at all. */
 const singleRowColumnsClass: Record<number, string> = {
 	1: "grid-cols-1",
-	2: "grid-cols-2",
-	3: "grid-cols-2 sm:grid-cols-3",
-	4: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4",
-	5: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5",
+	2: "grid-cols-1 sm:grid-cols-2",
+	3: "grid-cols-1 sm:grid-cols-3",
+	4: "grid-cols-1 sm:grid-cols-3 lg:grid-cols-4",
+	5: "grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5",
 };
 
 /**
@@ -61,13 +61,13 @@ const singleRowColumnsClass: Record<number, string> = {
  */
 function visibilityClass(index: number, rows: number): string {
 	if (rows === 1) {
-		if (index < 2) return "grid"; // 2 cols × 1 row
-		if (index < 3) return "hidden sm:grid"; // 3 cols × 1 row
+		if (index < 1) return "grid"; // 1 col × 1 row on phones
+		if (index < 3) return "hidden sm:grid"; // up to 3 cols × 1 row
 		if (index < 4) return "hidden lg:grid"; // 4 cols × 1 row
 		return "hidden xl:grid"; // 5 cols × 1 row
 	}
-	if (index < 4) return "grid"; // 2 cols × 2 rows
-	if (index < 6) return "hidden sm:grid"; // 3 cols × 2 rows
+	if (index < 2) return "grid"; // 1 col × 2 rows on phones
+	if (index < 6) return "hidden sm:grid"; // 2-3 cols × 2 rows
 	if (index < 8) return "hidden lg:grid"; // 4 cols × 2 rows
 	return "hidden xl:grid"; // 5 cols × 2 rows
 }
