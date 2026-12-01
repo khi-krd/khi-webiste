@@ -1514,7 +1514,8 @@
 	"Brand": {
 		"pageTitle": "Logo",
 		"metaDescription": "Logoya Enstîtuya Mîrateya Kurdî",
-		"tagline": "Enstîtuya Mîrateya Kurdî"
+		"tagline": "Enstîtuya Mîrateya Kurdî",
+		"nameEn": "Kurdish Heritage Institute"
 	},
 	"Results": {
 		"count": "{count} encam"

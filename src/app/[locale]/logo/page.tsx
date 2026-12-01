@@ -47,9 +47,9 @@ export default async function LogoPage({
 				<Image
 					src={logoUrl}
 					alt={nav("brandAlt")}
-					width={320}
-					height={320}
-					className="size-44 object-contain sm:size-64"
+					width={512}
+					height={512}
+					className="size-56 object-contain sm:size-80"
 					priority
 				/>
 
@@ -65,7 +65,10 @@ export default async function LogoPage({
 					{isSorani ? nav("brandNameCkb") : nav("brandNameKu")}
 				</p>
 
-				<p className="label mt-4 text-muted">{t("tagline")}</p>
+				{/* English name under the localized one — same on both locales. */}
+				<p lang="en" dir="ltr" className="label mt-4 font-heading uppercase tracking-[0.08em] text-muted">
+					{t("nameEn")}
+				</p>
 			</section>
 		</main>
 	);
