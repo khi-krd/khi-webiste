@@ -544,7 +544,7 @@ export function MenuSearch({ onBack, onNavigate }: MenuSearchProps) {
 		t(SEARCH_SECTION_LABEL_KEYS[key]);
 
 	return (
-		<div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+		<div className="flex min-h-0 flex-1 flex-col overflow-hidden short:overflow-y-auto short:overscroll-contain">
 			<div
 				aria-hidden
 				className={spacerClass}
@@ -552,14 +552,17 @@ export function MenuSearch({ onBack, onNavigate }: MenuSearchProps) {
 			/>
 
 			<div
-				className={cn("flex w-full flex-col", isExpanded && "min-h-0 flex-1")}
+				className={cn(
+					"flex w-full flex-col",
+					isExpanded && "min-h-0 flex-1 short:min-h-fit short:flex-none",
+				)}
 			>
 				<div className="w-full max-w-xl shrink-0 lg:max-w-2xl">
 					<button
 						type="button"
 						onClick={onBack}
 						className={cn(
-							"mb-8 inline-flex items-center gap-2 text-small text-primary-foreground/60 transition-colors hover:text-primary-foreground sm:mb-10",
+							"mb-8 inline-flex items-center gap-2 text-small text-primary-foreground/60 transition-colors hover:text-primary-foreground short:mb-3 sm:mb-10",
 							overlayTextShadow,
 						)}
 					>
@@ -569,7 +572,7 @@ export function MenuSearch({ onBack, onNavigate }: MenuSearchProps) {
 
 					<h2
 						className={cn(
-							"mb-6 font-heading text-[clamp(1.75rem,2.75vw+0.4rem,2.5rem)] font-bold leading-tight text-primary-foreground",
+							"mb-6 font-heading text-[clamp(1.75rem,2.75vw+0.4rem,2.5rem)] font-bold leading-tight text-primary-foreground short:mb-3",
 							overlayTextShadow,
 						)}
 					>
@@ -653,8 +656,10 @@ export function MenuSearch({ onBack, onNavigate }: MenuSearchProps) {
 				{isSearching ? (
 					<section
 						className={cn(
-							"mt-10 flex w-full max-w-xl flex-col lg:max-w-2xl",
-							isExpanded ? "min-h-0 flex-1" : "shrink-0",
+							"mt-10 flex w-full max-w-xl flex-col short:mt-6 lg:max-w-2xl",
+							isExpanded
+								? "min-h-0 flex-1 short:min-h-fit short:flex-none"
+								: "shrink-0",
 						)}
 						aria-labelledby="menu-search-results"
 						aria-live="polite"
@@ -673,7 +678,7 @@ export function MenuSearch({ onBack, onNavigate }: MenuSearchProps) {
 							data-wheel-scrollable={isExpanded ? "" : undefined}
 							className={cn(
 								isExpanded &&
-									"min-h-0 flex-1 overflow-y-auto overscroll-contain",
+									"min-h-0 flex-1 overflow-y-auto overscroll-contain short:overflow-visible",
 								isExpanded && scrollbarHiddenClass,
 							)}
 						>

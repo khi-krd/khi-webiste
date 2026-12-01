@@ -187,7 +187,13 @@ export function FeaturedCarousel({
 				onPointerUp={handlePointerUp}
 				onPointerCancel={handlePointerCancel}
 			>
-				<div aria-live={isAutoPlaying ? "off" : "polite"} className="h-full">
+				<div
+					// isAutoPlaying includes reduceMotion, which the server can't
+					// see — the attribute self-heals on the first re-render.
+					suppressHydrationWarning
+					aria-live={isAutoPlaying ? "off" : "polite"}
+					className="h-full"
+				>
 					{hasMultipleSlides ? (
 						<AnimatePresence initial={false} mode="sync">
 							<motion.div

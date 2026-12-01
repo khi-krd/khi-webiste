@@ -231,7 +231,7 @@ export function GalleryLightbox({
 					className={cn(
 						"max-h-[inherit]",
 						showPanel
-							? "grid grid-rows-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-1"
+							? "grid grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-1"
 							: "flex flex-col",
 					)}
 				>
@@ -240,7 +240,7 @@ export function GalleryLightbox({
 							className={cn(
 								"relative overflow-hidden",
 								showPanel
-									? "h-[52svh] sm:h-[58svh] lg:h-[min(78svh,100%)] lg:min-h-[70svh]"
+									? "h-[52svh] short:h-[58svh] sm:h-[58svh] lg:h-[min(78svh,100%)] lg:min-h-[70svh]"
 									: "h-[60svh] sm:h-[70svh] lg:h-[78svh]",
 							)}
 						>

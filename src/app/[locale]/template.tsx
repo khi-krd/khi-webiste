@@ -26,17 +26,22 @@ const EASE = [0.22, 1, 0.36, 1] as const; // house easing
 export default function Template({ children }: { children: React.ReactNode }) {
 	const reduceMotion = useReducedMotion();
 
-	if (reduceMotion) return <>{children}</>;
-
 	return (
+		// The element type must stay a `div` in every render: the server cannot
+		// know the client's prefers-reduced-motion, so a `? <>{children} : <div>`
+		// switch hydrates `main` vs `div` and forces a full remount. initial={false}
+		// still skips the animation for reduced-motion users; motion jumps straight
+		// to the animate values on mount. suppressHydrationWarning covers the
+		// SSR-only initial styles they never receive.
 		<motion.div
-			initial={{ opacity: 0, y: 8 }}
+			initial={reduceMotion ? false : { opacity: 0, y: 8 }}
 			animate={{ opacity: 1, y: 0 }}
 			transition={{
 				duration: PAGE_TRANSITION_DURATION,
 				ease: EASE,
 				delay: PAGE_TRANSITION_DELAY,
 			}}
+			suppressHydrationWarning
 		>
 			{children}
 		</motion.div>

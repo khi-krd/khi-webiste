@@ -18,6 +18,10 @@
 	}
 }
 
+/* Short viewports — landscape phones, where full-height overlays must compact
+   or scroll as one page instead of clipping. */
+@custom-variant short (@media (max-height: 560px));
+
 /* ============================================================================
    KHI — Visual design foundation (token layer only; no components here).
    Aesthetic: "warm editorial monochrome" — aged archive paper, near-black ink,

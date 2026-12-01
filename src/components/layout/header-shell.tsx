@@ -95,6 +95,9 @@ export function HeaderShell({ children }: Props) {
 					setIntroDone(true);
 				}
 			}}
+			// SSR can't see prefers-reduced-motion, so reduced clients hydrate with
+			// different style/initial props — motion fixes them imperatively.
+			suppressHydrationWarning
 			style={{ pointerEvents: isVisible ? undefined : "none" }}
 		>
 			{children}

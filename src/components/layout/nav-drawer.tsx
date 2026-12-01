@@ -64,7 +64,7 @@ function useIsLg() {
 
 /** Harvard-style underline — block-end rule on active/hover only, not a full-width box. */
 const primaryItemClass =
-	"group w-full py-1 text-start font-heading text-[clamp(1.625rem,2.2vw+0.4rem,2.25rem)] font-bold leading-[1.08] underline decoration-transparent decoration-2 underline-offset-[0.18em] transition-[opacity,text-decoration-color] duration-200 [text-shadow:0_1px_3px_color-mix(in_oklch,var(--color-foreground)_80%,transparent),0_0_2.5rem_color-mix(in_oklch,var(--color-foreground)_50%,transparent)]";
+	"group w-full py-1 text-start font-heading text-[clamp(1.625rem,2.2vw+0.4rem,2.25rem)] font-bold short:text-[1.375rem] leading-[1.08] underline decoration-transparent decoration-2 underline-offset-[0.18em] transition-[opacity,text-decoration-color] duration-200 [text-shadow:0_1px_3px_color-mix(in_oklch,var(--color-foreground)_80%,transparent),0_0_2.5rem_color-mix(in_oklch,var(--color-foreground)_50%,transparent)]";
 
 /** Sits inline-end of the label — not stretched across the column (DirectionalIcon flips in RTL). */
 const primaryLabelRowClass = "inline-flex max-w-full items-center gap-2.5";
@@ -359,7 +359,7 @@ export function NavDrawer({
 								</div>
 
 								<div className="relative z-10 flex min-h-0 flex-1 flex-col">
-									<Container className="max-w-none shrink-0 pt-8 sm:pt-10">
+									<Container className="max-w-none shrink-0 pt-8 short:pt-3 sm:pt-10 sm:short:pt-3">
 										<div className="flex">
 											<NavDismissSpacer
 												label={t("menuClose")}
@@ -391,7 +391,7 @@ export function NavDrawer({
 														duration: reduceMotion ? 0 : CONTENT_DURATION,
 													}}
 												>
-													<Container className="max-w-none flex min-h-0 flex-1 flex-col pb-8 pt-4 sm:pt-6">
+													<Container className="max-w-none flex min-h-0 flex-1 flex-col pb-8 pt-4 short:pb-4 short:pt-2 sm:pt-6 sm:short:pt-2">
 														<MenuSearch
 															onBack={() => onViewChange("nav")}
 															onNavigate={close}
@@ -408,7 +408,7 @@ export function NavDrawer({
 														duration: reduceMotion ? 0 : CONTENT_DURATION,
 													}}
 												>
-													<Container className="max-w-none flex min-h-0 flex-1 pb-8 pt-4 sm:pt-6">
+													<Container className="max-w-none flex min-h-0 flex-1 pb-8 pt-4 short:pb-4 short:pt-2 sm:pt-6 sm:short:pt-2">
 														<div className="flex min-h-0 w-full flex-1 flex-col lg:max-w-[min(100%,22rem)]">
 															<NavDismissSpacer
 																label={t("menuClose")}
@@ -418,7 +418,7 @@ export function NavDrawer({
 																aria-label={t("primary")}
 																className="w-full shrink-0"
 															>
-																<ul className="flex flex-col gap-3">
+																<ul className="flex flex-col gap-3 short:gap-1">
 																	{primaryNavItems.map((item) => (
 																		<li key={item.key} className="group">
 																			<Link
@@ -477,7 +477,7 @@ export function NavDrawer({
 										// No tray container — the two controls float directly on
 										// the photo; the soft bottom gradient keeps them legible.
 										<footer className="relative z-10 mt-auto shrink-0">
-											<Container className="max-w-none py-4">
+											<Container className="max-w-none py-4 short:py-2">
 												<div className="flex items-center justify-between gap-4">
 													<LanguageSwitcher
 														variant="dropdown"
