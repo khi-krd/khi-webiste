@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 const PARAM = "hl";
@@ -9,16 +10,38 @@ const SCAN_INTERVAL_MS = 600;
 const SCAN_ATTEMPTS = 8;
 
 /**
+ * Fold script variants so a stored value matches what the page renders even
+ * when the glyphs differ: ي/ی and ك/ک spellings, tatweel + harakat, ZWNJ/ZWSP,
+ * and any run of whitespace collapsing to one space.
+ */
+function norm(s: string): string {
+	return s
+		.replace(/[\u064B-\u065F\u0670\u0640\u200B-\u200F\uFEFF]/g, "")
+		.replace(/ي/g, "ی")
+		.replace(/ك/g, "ک")
+		.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
+		.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+		.replace(/\s+/g, " ")
+		.trim();
+}
+
+/**
  * Dashboard "view on site" helper. The texts editor opens a page as
  * `/<locale>/<route>?hl=<the saved text>`; this component finds the elements
  * rendering that text, outlines them and scrolls the first into view.
  *
- * Matching: exact element text first, then the deepest element containing it
- * (handles values split across inline nodes), then the longest literal chunk
- * around ICU placeholders ({count} etc.) whose rendered text never equals the
- * stored template. Async content is retried a few times before giving up.
+ * Lives in the root layout, which does NOT remount on client-side
+ * navigation — so it re-reads the param and rescans on every pathname change
+ * and clears marks/chip when the param is gone (otherwise an outline left on
+ * a header or footer element would follow the visitor to every page).
+ *
+ * Matching (all in normalized space): exact element text first, then the
+ * deepest element containing it (handles values split across inline nodes),
+ * then the longest literal chunk around ICU placeholders ({count} etc.).
+ * Async page content is retried a few times before reporting "not found".
  */
 export function TextLocator() {
+	const pathname = usePathname();
 	const [query, setQuery] = useState("");
 	const [found, setFound] = useState<number | null>(null);
 
@@ -60,10 +83,19 @@ export function TextLocator() {
 		[unmark],
 	);
 
+	// Re-resolve the param on every pathname (App Router keeps this layout
+	// mounted across navigations — a stale mark would otherwise persist).
+	// biome-ignore lint/correctness/useExhaustiveDependencies: pathname is the rescan trigger even though the effect doesn't read it.
 	useEffect(() => {
 		const q = new URLSearchParams(window.location.search).get(PARAM)?.trim();
-		if (!q) return;
+		if (!q) {
+			unmark();
+			setQuery("");
+			setFound(null);
+			return;
+		}
 		setQuery(q);
+		setFound(null);
 
 		let attempts = 0;
 		const tick = () => {
@@ -82,9 +114,9 @@ export function TextLocator() {
 		let timer = window.setTimeout(tick, 700);
 		return () => {
 			window.clearTimeout(timer);
-			clear();
+			unmark();
 		};
-	}, [scan, clear]);
+	}, [pathname, scan, unmark]);
 
 	if (query === "" || found === null) return null;
 
@@ -110,11 +142,11 @@ export function TextLocator() {
 	);
 }
 
-/** Deepest elements whose own text matches the query (or its literals). */
+/** Deepest elements whose normalized text matches the query (or literals). */
 function matches(query: string): HTMLElement[] {
-	const q = query.trim();
+	const q = norm(query);
 	if (!q) return [];
-	const probe = longestLiteral(q);
+	const probe = norm(longestLiteral(query) ?? "");
 
 	const exact: HTMLElement[] = [];
 	const contains: HTMLElement[] = [];
@@ -126,7 +158,7 @@ function matches(query: string): HTMLElement[] {
 	while (node) {
 		const el = node as HTMLElement;
 		if (el.closest("script,style,noscript,[data-hl-ignore]") === null) {
-			const text = (el.textContent ?? "").trim();
+			const text = norm(el.textContent ?? "");
 			if (text === q) exact.push(el);
 			else if (probe && text.includes(probe)) contains.push(el);
 		}
