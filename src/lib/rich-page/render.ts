@@ -1,6 +1,7 @@
 import { generateHTML, generateJSON } from "@tiptap/html/server";
 import { sanitizeRichPageHtml } from "@/lib/rich-page/sanitize";
 import { createRichPageExtensions } from "@/rich-page/schema";
+import { wrapRichPageSections } from "@/rich-page/text";
 
 const extensions = createRichPageExtensions();
 
@@ -22,7 +23,10 @@ export function renderRichPage(html: string | null | undefined): string {
 	const hit = cache.get(input);
 	if (hit !== undefined) return hit;
 
-	const json = generateJSON(sanitizeRichPageHtml(input), extensions);
+	const json = generateJSON(
+		sanitizeRichPageHtml(wrapRichPageSections(input)),
+		extensions,
+	);
 	const output = eagerFirstImage(generateHTML(json, extensions));
 
 	if (cache.size >= CACHE_LIMIT) {

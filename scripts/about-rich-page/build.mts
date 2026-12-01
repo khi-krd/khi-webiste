@@ -388,7 +388,21 @@ export function buildLanguage(input: LegacyInput, lang: Lang): BuiltLanguage {
 		);
 	}
 
-	const html = generateHTML({ type: "doc", content: doc }, extensions);
+	// The whole legacy page becomes ONE text section (spec §1). generateJSON
+	// may already have wrapped the body run in a pageSection — flatten so
+	// nothing nests.
+	const flat: JSONContent[] = [];
+	for (const n of doc) {
+		if (n.type === "pageSection") flat.push(...(n.content ?? []));
+		else flat.push(n);
+	}
+	const html = generateHTML(
+		{
+			type: "doc",
+			content: [{ type: "pageSection", attrs: {}, content: flat }],
+		},
+		extensions,
+	);
 	return {
 		lang,
 		html,

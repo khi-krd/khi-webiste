@@ -3,6 +3,8 @@ import {
 	imageStyle,
 	isSafeHref,
 	normalizeImageAttrs,
+	normalizeSectionAttrs,
+	sectionWrapperAttrs,
 } from "@/rich-page/schema";
 
 /**
@@ -43,6 +45,7 @@ const TAGS = [
 	"iframe",
 	"figure",
 	"figcaption",
+	"section",
 ];
 
 const IMAGE_DATA = [
@@ -57,10 +60,28 @@ const IMAGE_DATA = [
 	"data-decorative",
 ];
 
+const SECTION_DATA = [
+	"data-kind",
+	"data-width",
+	"data-pad-top",
+	"data-pad-bot",
+	"data-bg",
+	"data-bg-color",
+	"data-bg-color2",
+	"data-bg-image",
+	"data-bg-overlay",
+	"data-bg-opacity",
+	"data-min-h",
+	"data-hide",
+	"style",
+	"id",
+];
+
 const ATTRIBUTES: Record<string, string[]> = {
 	a: ["href", "target", "class", "aria-label"],
 	span: ["class", "style", ...IMAGE_DATA],
 	img: ["src", "alt", "width", "height", "loading", "decoding"],
+	section: ["class", ...SECTION_DATA],
 	div: [
 		"class",
 		"data-provider",
@@ -87,7 +108,8 @@ const ATTRIBUTES: Record<string, string[]> = {
 
 const CLASSES: Record<string, string[]> = {
 	span: ["rc-img", "rc-img-cap"],
-	div: ["rc-video", "rc-cards", "rc-card-media", "rc-card-body"],
+	section: ["rc-sec"],
+	div: ["rc-video", "rc-cards", "rc-card-media", "rc-card-body", "rc-sec-body"],
 	article: ["rc-card"],
 	h3: ["rc-card-title"],
 	p: ["rc-card-text"],
@@ -106,6 +128,17 @@ const STYLES: Record<string, Record<string, RegExp[]>> = {
 	p: { "text-align": [/^(?:left|right|center|justify)$/] },
 	h2: { "text-align": [/^(?:left|right|center|justify)$/] },
 	h3: { "text-align": [/^(?:left|right|center|justify)$/] },
+	section: {
+		// Rebuilt from data-* by transformTags below, never taken as sent.
+		"--pt": [LENGTH],
+		"--pb": [LENGTH],
+		"--bgc": COLOR,
+		"--bg2": COLOR,
+		"--bgoc": COLOR,
+		"--bgimg": [/^url\("(?:https?:\/\/|\/)[^"']*"\)$/i],
+		"--bgo": [/^(?:0|1|0?\.\d{1,3})$/],
+		"--minh": [/^\d{1,3}vh$/],
+	},
 	span: {
 		// Rebuilt from data-* by transformTags below, never taken as sent.
 		"--w": [PERCENT],
@@ -152,6 +185,27 @@ export function sanitizeRichPageHtml(html: string): string {
 				if (!isSafeHref(out.href)) delete out.href;
 				if (out.target !== "_blank") delete out.target;
 				return { tagName, attribs: out };
+			},
+			section: (tagName, attribs) => {
+				if (!/\brc-sec\b/.test(attribs.class ?? "")) {
+					return { tagName, attribs };
+				}
+				const a = normalizeSectionAttrs({
+					kind: attribs["data-kind"],
+					width: attribs["data-width"],
+					padTop: attribs["data-pad-top"],
+					padBot: attribs["data-pad-bot"],
+					bg: attribs["data-bg"],
+					bgColor: attribs["data-bg-color"],
+					bgColor2: attribs["data-bg-color2"],
+					bgImage: attribs["data-bg-image"],
+					bgOverlay: attribs["data-bg-overlay"],
+					bgOpacity: attribs["data-bg-opacity"],
+					minH: attribs["data-min-h"],
+					anchor: attribs.id,
+					hide: attribs["data-hide"],
+				});
+				return { tagName, attribs: sectionWrapperAttrs(a) };
 			},
 			span: (tagName, attribs) => {
 				if (!/\brc-img\b/.test(attribs.class ?? "")) {
