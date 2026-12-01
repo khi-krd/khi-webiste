@@ -285,6 +285,134 @@ describe("sections", () => {
 	});
 });
 
+describe("columns and spacers", () => {
+	const col = (...content: JSONContent[]): JSONContent => ({
+		type: "column",
+		content,
+	});
+	const section = (...content: JSONContent[]): JSONContent => ({
+		type: "pageSection",
+		attrs: {},
+		content,
+	});
+
+	it("serializes 2–4 columns with their widths and mobile order", () => {
+		const html = editorHtml([
+			section(
+				{
+					type: "columns",
+					attrs: { widths: [30, 70], stack: "reverse" },
+					content: [col(para(text("left"))), col(para(text("right")))],
+				},
+				{
+					type: "columns",
+					attrs: {},
+					content: [
+						col(para(text("a"))),
+						col(para(text("b"))),
+						col(para(text("c"))),
+					],
+				},
+			),
+		]);
+		const out = renderRichPage(html);
+		expect(out).toContain(
+			'<div class="rc-cols" data-widths="30 70" data-stack="reverse" style="--cols: 30fr 70fr;"><div class="rc-col"><p>left</p></div><div class="rc-col"><p>right</p></div></div>',
+		);
+		// No stored widths for three columns → equal thirds adding up to 100.
+		expect(out).toContain(
+			'data-widths="33.3 33.3 33.4" style="--cols: 33.3fr 33.3fr 33.4fr;"',
+		);
+		expect(htmlToWords(out)).toEqual(["left", "right", "a", "b", "c"]);
+	});
+
+	it("rescales widths to 100, clamps each column and rebuilds the style", () => {
+		const out = renderRichPage(
+			'<section class="rc-sec"><div class="rc-sec-body"><div class="rc-cols" data-widths="5 300" data-stack="sideways" style="--cols: 1fr; position: fixed"><div class="rc-col"><p>a</p></div><div class="rc-col"><p>b</p></div></div></div></section>',
+		);
+		expect(out).toContain(
+			'<div class="rc-cols" data-widths="10 90" style="--cols: 10fr 90fr;">',
+		);
+		expect(out).not.toContain("position");
+		expect(out).not.toContain("sideways");
+	});
+
+	it("falls back to equal widths when the count does not match the columns", () => {
+		const out = renderRichPage(
+			'<div class="rc-cols" data-widths="20 30 50"><div class="rc-col"><p>a</p></div><div class="rc-col"><p>b</p></div></div>',
+		);
+		expect(out).toContain('data-widths="50 50"');
+	});
+
+	it("never nests columns: inner columns are lifted out, text kept in order", () => {
+		const out = renderRichPage(
+			'<div class="rc-cols"><div class="rc-col"><div class="rc-cols"><div class="rc-col"><p>x</p></div><div class="rc-col"><p>y</p></div></div></div><div class="rc-col"><p>z</p></div></div>',
+		);
+		// Walk the tags: no rc-cols may open while an rc-col is open.
+		const open: boolean[] = [];
+		let nested = false;
+		for (const [tag] of out.matchAll(/<\/?div\b[^>]*>/g)) {
+			if (tag.startsWith("</")) open.pop();
+			else {
+				if (/class="rc-cols"/.test(tag) && open.includes(true)) nested = true;
+				open.push(/class="rc-col"/.test(tag));
+			}
+		}
+		expect(nested).toBe(false);
+		expect(htmlToWords(out)).toEqual(["x", "y", "z"]);
+	});
+
+	it("keeps cards, video, lists and images inside a column", () => {
+		const html = editorHtml([
+			section({
+				type: "columns",
+				attrs: { widths: [50, 50] },
+				content: [
+					col(para(img({ layout: "wrap-left", width: 40 }), text("beside")), {
+						type: "bulletList",
+						content: [{ type: "listItem", content: [para(text("item"))] }],
+					}),
+					col({
+						type: "videoEmbed",
+						attrs: { provider: "youtube", id: "LFo3Zt6RAzU", title: "Intro" },
+					}),
+				],
+			}),
+		]);
+		const out = renderRichPage(html);
+		expect(out).toContain('<div class="rc-col"><p><span class="rc-img"');
+		expect(out).toContain("<ul><li><p>item</p></li></ul>");
+		expect(out).toContain('<div class="rc-col"><div class="rc-video"');
+	});
+
+	it("serializes a spacer with a clamped rem height", () => {
+		const out = renderRichPage(
+			editorHtml([
+				section(
+					para(text("above")),
+					{ type: "spacer", attrs: { height: 4.5 } },
+					para(text("below")),
+				),
+			]),
+		);
+		expect(out).toContain(
+			'<p>above</p><div class="rc-spacer" data-h="4.5" aria-hidden="true" style="--h: 4.5rem;"></div><p>below</p>',
+		);
+		expect(
+			renderRichPage(
+				'<div class="rc-spacer" data-h="999" style="height:100vh"></div>',
+			),
+		).toContain('data-h="20" aria-hidden="true" style="--h: 20rem;"');
+	});
+
+	it("drops styles from any other div", () => {
+		const out = sanitizeRichPageHtml(
+			'<div class="rc-card-body" style="--cols: 1fr 1fr" data-h="3"><p>x</p></div>',
+		);
+		expect(out).toBe('<div class="rc-card-body"><p>x</p></div>');
+	});
+});
+
 describe("editor and website render the same", () => {
 	const everything: JSONContent[] = [
 		{
@@ -390,5 +518,140 @@ describe("text helpers", () => {
 		expect(firstImageSrc('<p>x</p><img src="https://a/b.jpg&amp;x">')).toBe(
 			"https://a/b.jpg&x",
 		);
+	});
+});
+
+describe("tables", () => {
+	it("renders editor tables into figure.rc-table with thead/scope/data-label", () => {
+		const html = editorHtml([
+			{
+				type: "table",
+				attrs: { tableStyle: "striped", caption: "C", mobile: "stack" },
+				content: [
+					{
+						type: "tableRow",
+						content: [
+							{ type: "tableHeader", content: [para(text("Name"))] },
+							{ type: "tableHeader", content: [para(text("Age"))] },
+						],
+					},
+					{
+						type: "tableRow",
+						content: [
+							{ type: "tableCell", content: [para(text("Sara"))] },
+							{ type: "tableCell", content: [para(text("9"))] },
+						],
+					},
+				],
+			},
+		]);
+		const out = bodyHtml(html);
+		expect(out).toContain('figure class="rc-table"');
+		expect(out).toContain('data-style="striped"');
+		expect(out).toContain("<thead>");
+		expect(out).toContain('scope="col"');
+		expect(out).toContain('data-mobile="stack"');
+		expect(out).toContain('data-label="Name"');
+		expect(out).toContain("<figcaption>C</figcaption>");
+	});
+
+	it("sanitizes table cells: keeps spans, rebuilds --cbg, drops junk", () => {
+		const out = sanitizeRichPageHtml(
+			'<td colspan="2" rowspan="x" data-bg="#ff0000" data-valign="middle" data-num="true" onclick="x()" style="--cbg: evil">c</td>',
+		);
+		expect(out).toContain('colspan="2"');
+		expect(out).not.toContain("rowspan");
+		expect(out).not.toContain("onclick");
+		expect(out).toMatch(/--cbg:\s*#ff0000/);
+	});
+
+	it("keeps sticky/minimal table attrs through sanitize (sort output round-trips)", () => {
+		// Sort is an editor command; covered here via sanitize-idempotence of its output.
+		const sorted = sanitizeRichPageHtml(
+			'<figure class="rc-table" data-sticky="true" data-mobile="stack"><table data-style="minimal"><tbody><tr><td>b</td></tr></tbody></table></figure>',
+		);
+		expect(sorted).toContain('data-sticky="true"');
+		expect(sorted).toContain('data-mobile="stack"');
+	});
+});
+
+describe("links", () => {
+	it("keeps title and rebuilds rel with nofollow", () => {
+		const out = bodyHtml(
+			'<p><a href="https://khi.krd" target="_blank" rel="nofollow sponsored evil" title="KHI">k</a></p>',
+		);
+		expect(out).toContain('title="KHI"');
+		expect(out).toContain('rel="noopener noreferrer nofollow"');
+	});
+
+	it("anchor links to sections survive", () => {
+		const out = bodyHtml('<p><a href="#team">t</a></p>');
+		expect(out).toContain('href="#team"');
+	});
+});
+
+describe("buttons", () => {
+	it("renders a button group with variant/size/icon attrs", () => {
+		const html = editorHtml([
+			{
+				type: "pageSection",
+				content: [
+					{
+						type: "buttonGroup",
+						attrs: { align: "center" },
+						content: [
+							{
+								type: "pageButton",
+								attrs: {
+									label: "More",
+									href: "/services",
+									variant: "outline",
+									size: "lg",
+									icon: "arrow",
+								},
+							},
+						],
+					},
+				],
+			},
+		]);
+		expect(html).toBe(
+			'<section class="rc-sec" data-kind="text" data-width="reading" data-pad-top="m" data-pad-bot="m" data-bg="none" style="--pt: 3rem; --pb: 3rem;"><div class="rc-sec-body">' +
+				'<div class="rc-btns" data-align="center"><a class="rc-btn" data-variant="outline" data-size="lg" href="/services" data-icon="arrow">' +
+				'<svg viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m0 0-6-6m6 6-6 6"></path></svg>' +
+				"More</a></div></div></section>",
+		);
+	});
+
+	it("strips unsafe button hrefs and unknown variants", () => {
+		const out = sanitizeRichPageHtml(
+			'<div class="rc-btns"><a class="rc-btn" data-variant="evil" href="javascript:x()">B</a></div>',
+		);
+		expect(out).not.toContain("javascript:");
+		expect(out).toContain('data-variant="primary"');
+	});
+});
+
+describe("image extras", () => {
+	it("emits focal point, rotate, shadow, border and lightbox", () => {
+		const html = editorHtml([
+			para(
+				img({
+					fx: 30,
+					fy: 70,
+					rotate: 5,
+					shadow: true,
+					border: true,
+					lightbox: true,
+				}),
+			),
+		]);
+		const out = bodyHtml(html);
+		expect(out).toContain("--fx: 30%");
+		expect(out).toContain("--fy: 70%");
+		expect(out).toContain("--rot: 5deg");
+		expect(out).toContain('data-shadow="true"');
+		expect(out).toContain('data-border="true"');
+		expect(out).toContain('data-lightbox="true"');
 	});
 });

@@ -37,6 +37,33 @@ The dry run refuses to continue unless every word, image and link of the old
 page is in the new document, in order. `--apply` only fills columns that are
 still `NULL` (a second run prints `UPDATE 0`), and never publishes.
 
+## Draft + version history (page builder, phase 1)
+
+The designer edits a **draft** (`rich_draft_ckb` / `rich_draft_kmr`); it
+autosaves there and visitors only see it after "Publish", which copies it into
+`rich_body_*`. Every Save draft / Publish / Unpublish / Restore / Discard leaves
+a row in `about_page_versions` (autosave: at most one row per 10 minutes);
+rows are never updated or deleted. Restore and Discard only replace the draft,
+and the replaced draft is kept as a `DISCARD` row first.
+
+```sh
+npx tsx scripts/about-rich-page/draft-migrate.mts <backup-dir>            # dry run + checks
+npx tsx scripts/about-rich-page/draft-migrate.mts <backup-dir> --apply    # write
+npx tsx scripts/about-rich-page/draft-migrate.mts <backup-dir> --verify   # re-check the DB
+```
+
+It adds the draft columns, widens the version-kind check constraint, stores
+the published documents as a `BASELINE` version and seeds the draft with them
+as one Text section each. It never writes `rich_body_*` / `rich_published`,
+refuses a backup whose published documents no longer match the database
+(md5), and only runs while the draft was never written, so a second run
+changes nothing. The dry run refuses to continue unless, per language, the
+public renderer turns the draft into byte-identical HTML, every word, image
+and link is kept in order, and the words match the live page in the backup.
+
+Undo: `<backup-dir>/draft-migration/rollback.sql` clears the draft columns
+(the public page is not affected; history rows stay).
+
 ## Undo
 
 `<backup-dir>/migration/rollback.sql`:

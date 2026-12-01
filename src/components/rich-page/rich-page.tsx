@@ -1,3 +1,4 @@
+import { RichLightbox } from "@/components/rich-page/rich-lightbox";
 import { renderRichPage } from "@/lib/rich-page/render";
 
 type RichPageProps = {
@@ -21,6 +22,7 @@ export function RichPage({ html, lang, dir, ...props }: RichPageProps) {
 	}
 	return (
 		<section className="rc-viewport" {...props}>
+			<RichLightbox />
 			<div className="rc-shell">
 				<article
 					className="rc-doc"

@@ -1,4 +1,5 @@
 import { generateHTML, generateJSON } from "@tiptap/html/server";
+import { Window } from "happy-dom";
 import { sanitizeRichPageHtml } from "@/lib/rich-page/sanitize";
 import { createRichPageExtensions } from "@/rich-page/schema";
 import { wrapRichPageSections } from "@/rich-page/text";
@@ -27,7 +28,7 @@ export function renderRichPage(html: string | null | undefined): string {
 		sanitizeRichPageHtml(wrapRichPageSections(input)),
 		extensions,
 	);
-	const output = eagerFirstImage(generateHTML(json, extensions));
+	const output = eagerFirstImage(enrichTables(generateHTML(json, extensions)));
 
 	if (cache.size >= CACHE_LIMIT) {
 		cache.delete(cache.keys().next().value as string);
@@ -46,4 +47,55 @@ function eagerFirstImage(html: string): string {
 		/(<img\b[^>]*?)\sloading="lazy"/i,
 		'$1 loading="eager" fetchpriority="high"',
 	);
+}
+
+/**
+ * Semantic passes the stored markup can't carry (the editor's table rows are
+ * always flat <tr> children):
+ *  - a first row made entirely of <th> becomes <thead> with scope="col";
+ *    <th> cells elsewhere become scope="row" headers.
+ *  - "stack" mobile tables get data-label on every cell from its column's
+ *    header text, so the stacked cards can show "label: value" pairs.
+ */
+export function enrichTables(html: string): string {
+	if (!html.includes("<table")) return html;
+	const window = new Window();
+	const doc = new window.DOMParser().parseFromString(
+		`<body>${html}</body>`,
+		"text/html",
+	);
+	for (const figure of doc.querySelectorAll("figure.rc-table")) {
+		const table = figure.querySelector(":scope > table");
+		if (!table) continue;
+		const tbody = table.querySelector(":scope > tbody") ?? table;
+		const rows = [...tbody.querySelectorAll(":scope > tr")];
+		const first = rows[0];
+		if (
+			first &&
+			first.childElementCount > 0 &&
+			[...first.children].every((c) => c.tagName === "TH")
+		) {
+			const thead = doc.createElement("thead");
+			for (const th of first.querySelectorAll("th")) {
+				th.setAttribute("scope", "col");
+			}
+			thead.appendChild(first);
+			table.insertBefore(thead, tbody);
+		}
+		// Remaining <th> cells inside the body label their row.
+		for (const th of tbody.querySelectorAll("th")) {
+			th.setAttribute("scope", "row");
+		}
+		if (figure.getAttribute("data-mobile") === "stack") {
+			const headers = [...(table.querySelectorAll("thead th") ?? [])].map(
+				(th) => th.textContent?.trim() ?? "",
+			);
+			for (const row of tbody.querySelectorAll(":scope > tr")) {
+				[...row.children].forEach((cell, i) => {
+					if (headers[i]) cell.setAttribute("data-label", headers[i]);
+				});
+			}
+		}
+	}
+	return doc.body.innerHTML;
 }

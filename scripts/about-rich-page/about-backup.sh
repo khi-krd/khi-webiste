@@ -16,7 +16,7 @@ for l in ckb ku; do curl -sf "http://127.0.0.1:8080/api/v1/text-blocks?locale=$l
 curl -sf 'http://127.0.0.1:8080/api/v1/about?page=0&size=50' > api-about.json
 curl -sf http://127.0.0.1:8080/api/v1/about/team > api-about-team.json
 curl -sf http://127.0.0.1:8080/api/v1/about/partners > api-about-partners.json
-curl -sf http://127.0.0.1:3000/about > rendered/about-ckb.html || curl -s -L http://127.0.0.1:3000/ckb/about > rendered/about-ckb.html
+curl -sfL http://127.0.0.1:3000/ckb/about > rendered/about-ckb.html
 curl -sf http://127.0.0.1:3000/ku/about > rendered/about-ku.html
 cat about_pages.json team_members.json partners.json site_settings.json | grep -oE 'https://[^"\\ ]+\.(jpg|JPG|jpeg|JPEG|png|PNG|webp|ttf)' | sort -u > image-urls.txt
 while read -r u; do curl -sf -o "images/$(basename "$u")" "$u" || echo "FAILED $u"; done < image-urls.txt

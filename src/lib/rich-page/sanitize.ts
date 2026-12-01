@@ -1,10 +1,20 @@
 import sanitizeHtmlLib from "sanitize-html";
 import {
+	BUTTON_GROUP_ALIGNS,
+	BUTTON_ICONS,
+	BUTTON_SIZES,
+	BUTTON_VARIANTS,
+	columnsWrapperAttrs,
 	imageStyle,
 	isSafeHref,
+	normalizeColumnsAttrs,
 	normalizeImageAttrs,
 	normalizeSectionAttrs,
+	normalizeTableAttrs,
 	sectionWrapperAttrs,
+	spacerAttrs,
+	TABLE_STYLES,
+	tableWrapperAttrs,
 } from "@/rich-page/schema";
 
 /**
@@ -15,8 +25,9 @@ import {
  *
  * This runs BEFORE the schema re-parse in `renderRichPage`; the backend runs
  * the same rules on save (RichPageSanitizer.java). No free inline style
- * survives: `.rc-img` style is rebuilt from validated numbers, and the only
- * other declarations kept are text-align and the editor's font size / color.
+ * survives: `.rc-img`, `.rc-sec`, `.rc-cols` and `.rc-spacer` styles are
+ * rebuilt from validated data-* values, and the only other declarations kept
+ * are text-align and the editor's font size / color.
  */
 const TAGS = [
 	"p",
@@ -46,6 +57,18 @@ const TAGS = [
 	"figure",
 	"figcaption",
 	"section",
+	"table",
+	"thead",
+	"tbody",
+	"tfoot",
+	"tr",
+	"th",
+	"td",
+	"colgroup",
+	"col",
+	"caption",
+	"svg",
+	"path",
 ];
 
 const IMAGE_DATA = [
@@ -58,6 +81,12 @@ const IMAGE_DATA = [
 	"data-rounded",
 	"data-mobile",
 	"data-decorative",
+	"data-fx",
+	"data-fy",
+	"data-rotate",
+	"data-shadow",
+	"data-border",
+	"data-lightbox",
 ];
 
 const SECTION_DATA = [
@@ -77,8 +106,38 @@ const SECTION_DATA = [
 	"id",
 ];
 
+const TABLE_DATA = [
+	"data-style",
+	"data-align",
+	"data-width",
+	"data-wrap",
+	"data-mobile",
+	"data-sticky",
+];
+
+const CELL_ATTRS = [
+	"colspan",
+	"rowspan",
+	"data-bg",
+	"data-valign",
+	"data-num",
+	"data-label",
+	"scope",
+	"style",
+];
+
 const ATTRIBUTES: Record<string, string[]> = {
-	a: ["href", "target", "class", "aria-label"],
+	a: [
+		"href",
+		"target",
+		"rel",
+		"title",
+		"class",
+		"aria-label",
+		"data-variant",
+		"data-size",
+		"data-icon",
+	],
 	span: ["class", "style", ...IMAGE_DATA],
 	img: ["src", "alt", "width", "height", "loading", "decoding"],
 	section: ["class", ...SECTION_DATA],
@@ -90,7 +149,23 @@ const ATTRIBUTES: Record<string, string[]> = {
 		"data-image",
 		"data-variant",
 		"data-ratio",
+		"data-widths",
+		"data-stack",
+		"data-h",
+		"aria-hidden",
+		"data-align",
+		"style",
 	],
+	svg: [
+		"viewBox",
+		"fill",
+		"stroke",
+		"stroke-width",
+		"stroke-linecap",
+		"stroke-linejoin",
+		"aria-hidden",
+	],
+	path: ["d"],
 	article: ["class", "data-decorative"],
 	p: ["class", "style"],
 	h2: ["style"],
@@ -103,18 +178,38 @@ const ATTRIBUTES: Record<string, string[]> = {
 		"allowfullscreen",
 		"referrerpolicy",
 	],
-	figure: ["class", "data-align", "data-width"],
+	figure: ["class", ...TABLE_DATA],
+	table: ["data-style"],
+	thead: [],
+	tbody: [],
+	tfoot: [],
+	tr: [],
+	colgroup: [],
+	col: ["span", "style"],
+	caption: [],
+	th: CELL_ATTRS,
+	td: CELL_ATTRS,
 };
 
 const CLASSES: Record<string, string[]> = {
 	span: ["rc-img", "rc-img-cap"],
 	section: ["rc-sec"],
-	div: ["rc-video", "rc-cards", "rc-card-media", "rc-card-body", "rc-sec-body"],
+	div: [
+		"rc-video",
+		"rc-cards",
+		"rc-card-media",
+		"rc-card-body",
+		"rc-sec-body",
+		"rc-cols",
+		"rc-col",
+		"rc-spacer",
+		"rc-btns",
+	],
 	article: ["rc-card"],
 	h3: ["rc-card-title"],
 	p: ["rc-card-text"],
-	a: ["rc-card-link"],
-	figure: ["rt-figure"],
+	a: ["rc-card-link", "rc-btn"],
+	figure: ["rt-figure", "rc-table"],
 };
 
 const PERCENT = /^-?\d{1,3}(?:\.\d{1,2})?%$/;
@@ -139,16 +234,34 @@ const STYLES: Record<string, Record<string, RegExp[]>> = {
 		"--bgo": [/^(?:0|1|0?\.\d{1,3})$/],
 		"--minh": [/^\d{1,3}vh$/],
 	},
+	div: {
+		// Rebuilt from data-* by transformTags below, never taken as sent.
+		"--cols": [/^\d{1,3}(?:\.\d)?fr(?: \d{1,3}(?:\.\d)?fr){1,3}$/],
+		"--h": [/^\d{1,2}(?:\.\d{1,2})?rem$/],
+	},
 	span: {
 		// Rebuilt from data-* by transformTags below, never taken as sent.
 		"--w": [PERCENT],
 		"--x": [PERCENT],
 		"--y": [PERCENT],
 		"--o": [/^(?:0|1|0?\.\d{1,3})$/],
+		"--fx": [PERCENT],
+		"--fy": [PERCENT],
+		"--rot": [/^-?\d{1,2}(?:\.\d{1,2})?deg$/],
 		// The existing editor's text styles (e.g. the 18px founder name).
 		"font-size": [LENGTH],
 		color: COLOR,
 		"font-family": [/^[\w\s"',.-]{1,80}$/u],
+	},
+	td: {
+		// Rebuilt from data-bg by transformTags below, never taken as sent.
+		"--cbg": COLOR,
+	},
+	th: {
+		"--cbg": COLOR,
+	},
+	col: {
+		width: [/^-?\d{1,4}(?:\.\d{1,2})?(?:px|%)$/],
 	},
 };
 
@@ -159,6 +272,31 @@ const IFRAME_HOSTS = [
 	"youtube.com",
 	"player.vimeo.com",
 ];
+
+/** td/th allow-list: spans, scope, data-* markers; style rebuilt from data-bg. */
+function cellAttribs(attribs: Record<string, string>): Record<string, string> {
+	const out: Record<string, string> = {};
+	for (const key of ["colspan", "rowspan"] as const) {
+		if (/^\d{1,2}$/.test(attribs[key] ?? "")) out[key] = attribs[key];
+	}
+	if (attribs.scope === "col" || attribs.scope === "row") {
+		out.scope = attribs.scope;
+	}
+	const label = attribs["data-label"];
+	if (typeof label === "string" && label.length > 0 && label.length <= 120) {
+		out["data-label"] = label;
+	}
+	if (["top", "middle", "bottom"].includes(attribs["data-valign"] ?? "")) {
+		out["data-valign"] = attribs["data-valign"];
+	}
+	if (attribs["data-num"] === "true") out["data-num"] = "true";
+	const bg = attribs["data-bg"];
+	if (bg && COLOR.some((re) => re.test(bg))) {
+		out["data-bg"] = bg;
+		out.style = `--cbg: ${bg};`;
+	}
+	return out;
+}
 
 export function sanitizeRichPageHtml(html: string): string {
 	return sanitizeHtmlLib(html, {
@@ -184,6 +322,86 @@ export function sanitizeRichPageHtml(html: string): string {
 				const out = { ...attribs };
 				if (!isSafeHref(out.href)) delete out.href;
 				if (out.target !== "_blank") delete out.target;
+				// rel is rebuilt, never trusted: noopener for new tabs, nofollow
+				// only when the editor marked it.
+				const rel: string[] = [];
+				if (out.target === "_blank") rel.push("noopener", "noreferrer");
+				if (/\bnofollow\b/.test(out.rel ?? "")) rel.push("nofollow");
+				if (rel.length) out.rel = rel.join(" ");
+				else delete out.rel;
+				if (typeof out.title === "string") {
+					out.title = out.title.trim().slice(0, 200) || "";
+					if (!out.title) delete out.title;
+				}
+				// Button block: the class + data-* set must match the schema's
+				// emit exactly (normalizeButtonAttrs would drop unknown values).
+				if (/\brc-btn\b/.test(out.class ?? "")) {
+					out.class = "rc-btn";
+					if (
+						!(BUTTON_VARIANTS as readonly string[]).includes(
+							out["data-variant"] ?? "",
+						)
+					) {
+						out["data-variant"] = "primary";
+					}
+					if (
+						!(BUTTON_SIZES as readonly string[]).includes(
+							out["data-size"] ?? "",
+						)
+					) {
+						out["data-size"] = "md";
+					}
+					if (
+						!(BUTTON_ICONS as readonly string[]).includes(
+							out["data-icon"] ?? "",
+						)
+					) {
+						delete out["data-icon"];
+					}
+					delete out["aria-label"];
+				} else {
+					delete out["data-variant"];
+					delete out["data-size"];
+					delete out["data-icon"];
+				}
+				return { tagName, attribs: out };
+			},
+			figure: (tagName, attribs) => {
+				if (!/\brc-table\b/.test(attribs.class ?? "")) {
+					return { tagName, attribs };
+				}
+				const a = normalizeTableAttrs({
+					caption: undefined, // read from the figcaption children, not attrs
+					tableStyle: attribs["data-style"],
+					align: attribs["data-align"],
+					wrap: attribs["data-wrap"],
+					width: attribs["data-width"],
+					mobile: attribs["data-mobile"],
+					sticky: attribs["data-sticky"],
+				});
+				return { tagName, attribs: tableWrapperAttrs(a) };
+			},
+			table: (tagName, attribs) => {
+				const style = attribs["data-style"];
+				const out: Record<string, string> = {};
+				if (
+					typeof style === "string" &&
+					(TABLE_STYLES as readonly string[]).includes(style)
+				) {
+					out["data-style"] = style;
+				}
+				return { tagName, attribs: out };
+			},
+			td: (tagName, attribs) => ({ tagName, attribs: cellAttribs(attribs) }),
+			th: (tagName, attribs) => ({ tagName, attribs: cellAttribs(attribs) }),
+			col: (tagName, attribs) => {
+				// Keep only the column width the resizer stored.
+				const width = /width\s*:\s*(\d{1,4}(?:\.\d{1,2})?(?:px|%))/i.exec(
+					attribs.style ?? "",
+				)?.[1];
+				const out: Record<string, string> = {};
+				if (/^\d{1,2}$/.test(attribs.span ?? "")) out.span = attribs.span;
+				if (width) out.style = `width: ${width};`;
 				return { tagName, attribs: out };
 			},
 			section: (tagName, attribs) => {
@@ -207,6 +425,43 @@ export function sanitizeRichPageHtml(html: string): string {
 				});
 				return { tagName, attribs: sectionWrapperAttrs(a) };
 			},
+			div: (tagName, attribs) => {
+				const cls = attribs.class ?? "";
+				if (/\brc-cols\b/.test(cls)) {
+					const widths = String(attribs["data-widths"] ?? "").trim();
+					const a = normalizeColumnsAttrs(
+						{ widths, stack: attribs["data-stack"] },
+						widths ? widths.split(/\s+/).length : 2,
+					);
+					return { tagName, attribs: columnsWrapperAttrs(a) };
+				}
+				if (/\brc-spacer\b/.test(cls)) {
+					return { tagName, attribs: spacerAttrs(Number(attribs["data-h"])) };
+				}
+				if (/\brc-btns\b/.test(cls)) {
+					const align = attribs["data-align"];
+					return {
+						tagName,
+						attribs: {
+							class: "rc-btns",
+							"data-align": (BUTTON_GROUP_ALIGNS as readonly string[]).includes(
+								align ?? "",
+							)
+								? String(align)
+								: "start",
+						},
+					};
+				}
+				// Only columns, spacers and button rows carry a style/data-align
+				// (rebuilt above).
+				const {
+					style: _style,
+					"data-h": _h,
+					"data-align": _a,
+					...rest
+				} = attribs;
+				return { tagName, attribs: rest };
+			},
 			span: (tagName, attribs) => {
 				if (!/\brc-img\b/.test(attribs.class ?? "")) {
 					return { tagName, attribs };
@@ -218,6 +473,12 @@ export function sanitizeRichPageHtml(html: string): string {
 					x: attribs["data-x"],
 					y: attribs["data-y"],
 					opacity: attribs["data-opacity"] ?? 100,
+					fx: attribs["data-fx"],
+					fy: attribs["data-fy"],
+					rotate: attribs["data-rotate"],
+					shadow: attribs["data-shadow"],
+					border: attribs["data-border"],
+					lightbox: attribs["data-lightbox"],
 				});
 				return { tagName, attribs: { ...attribs, style: imageStyle(a) } };
 			},
