@@ -49,7 +49,7 @@ export default async function LogoPage({
 					alt={nav("brandAlt")}
 					width={512}
 					height={512}
-					className="size-56 object-contain sm:size-80"
+					className="size-64 object-contain sm:size-96"
 					priority
 				/>
 
@@ -58,15 +58,19 @@ export default async function LogoPage({
 					dir={isSorani ? "rtl" : "ltr"}
 					className={
 						isSorani
-							? "mt-8 font-[family-name:var(--font-app-heading)] text-title font-bold text-foreground"
-							: "mt-8 font-heading text-title font-bold text-foreground"
+							? "mt-8 font-[family-name:var(--font-app-heading)] text-h2 font-bold text-foreground sm:text-h1"
+							: "mt-8 font-heading text-h2 font-bold text-foreground sm:text-h1"
 					}
 				>
 					{isSorani ? nav("brandNameCkb") : nav("brandNameKu")}
 				</p>
 
-				{/* English name under the localized one — same on both locales. */}
-				<p lang="en" dir="ltr" className="label mt-4 font-heading uppercase tracking-[0.08em] text-muted">
+				{/* English name under the localized one — same color/design, smaller. */}
+				<p
+					lang="en"
+					dir="ltr"
+					className="mt-3 font-heading text-h3 font-bold text-foreground"
+				>
 					{t("nameEn")}
 				</p>
 			</section>
