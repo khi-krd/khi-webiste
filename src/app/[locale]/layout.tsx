@@ -11,6 +11,7 @@ import { AudioPlayerProvider } from "@/components/audio/audio-player-context";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { RouteProgress } from "@/components/layout/route-progress";
+import { TextLocator } from "@/components/layout/text-locator";
 import { NativeScroll } from "@/components/providers/native-scroll";
 import { routing } from "@/i18n/routing";
 import { getSiteFonts } from "@/lib/api/site-fonts";
@@ -212,6 +213,7 @@ export default async function LocaleLayout({ children, params }: Props) {
 							{children}
 							<Footer />
 							<AudioPlayerBar />
+							<TextLocator />
 						</AudioPlayerProvider>
 					</NativeScroll>
 				</NextIntlClientProvider>
